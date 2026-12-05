@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/repositories/vehicle_repository.dart';
+import '../../data/services/api_client.dart';
 import '../../models/vehicle_model.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/status_badge.dart';
@@ -105,8 +106,8 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     try {
       if (isEditMode) {
         final updatedVehicle = widget.vehicleToEdit!.copyWith(
-          plateNumber: vehicleNumber,
-          make: brand,
+          vehicleNumber: vehicleNumber,
+          brand: brand,
           model: model,
           status: _selectedStatus,
         );
@@ -114,19 +115,11 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         await repo.updateVehicle(updatedVehicle);
       } else {
         final newVehicle = Vehicle(
-          id: 'temporary-id',
-          plateNumber: vehicleNumber,
-          vin: 'VIN-${vehicleNumber.replaceAll(RegExp(r'[^A-Za-z0-9]'), '')}',
-          make: brand,
+          id: '',
+          vehicleNumber: vehicleNumber,
+          brand: brand,
           model: model,
-          year: DateTime.now().year,
-          type: VehicleType.truck,
           status: _selectedStatus,
-          fuelType: FuelType.diesel,
-          mileage: 0,
-          assignedDriver: null,
-          location: 'Central Depot',
-          lastServiceDate: DateTime.now(),
         );
 
         await repo.addVehicle(newVehicle);
@@ -162,16 +155,14 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     } on DioException catch (e) {
       if (!mounted) return;
 
-      final responseData = e.response?.data;
-      final message = responseData is Map
-          ? (responseData['detail'] ??
-              responseData['message'] ??
-              'Failed to ${isEditMode ? 'update' : 'register'} vehicle.')
-          : 'Failed to ${isEditMode ? 'update' : 'register'} vehicle. Please try again.';
+      final message = ApiClient.extractErrorMessage(
+        e,
+        fallback: 'Failed to ${isEditMode ? 'update' : 'register'} vehicle. Please try again.',
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(message.toString()),
+          content: Text(message),
           backgroundColor: AppColors.statusOutOfService,
           behavior: SnackBarBehavior.floating,
         ),
@@ -289,11 +280,12 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                               prefixIcon: Icons.confirmation_number_outlined,
                               textCapitalization: TextCapitalization.characters,
                               validator: (val) {
-                                if (val == null || val.trim().isEmpty) {
+                                final trimmed = val?.trim() ?? '';
+                                if (trimmed.isEmpty) {
                                   return 'Please enter the vehicle number';
                                 }
-                                if (val.trim().length < 3) {
-                                  return 'Vehicle number must be at least 3 characters';
+                                if (trimmed.length > 20) {
+                                  return 'Vehicle number cannot exceed 20 characters';
                                 }
                                 return null;
                               },
@@ -326,11 +318,12 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                                   helperText: 'Vehicle manufacturer brand name',
                                   prefixIcon: Icons.business_outlined,
                                   validator: (val) {
-                                    if (val == null || val.trim().isEmpty) {
+                                    final trimmed = val?.trim() ?? '';
+                                    if (trimmed.isEmpty) {
                                       return 'Please enter the vehicle brand';
                                     }
-                                    if (val.trim().length < 2) {
-                                      return 'Brand name must be at least 2 characters';
+                                    if (trimmed.length > 50) {
+                                      return 'Brand name cannot exceed 50 characters';
                                     }
                                     return null;
                                   },
@@ -346,11 +339,12 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                               helperText: 'Specific model series or variant name',
                               prefixIcon: Icons.commute_outlined,
                               validator: (val) {
-                                if (val == null || val.trim().isEmpty) {
+                                final trimmed = val?.trim() ?? '';
+                                if (trimmed.isEmpty) {
                                   return 'Please enter the vehicle model';
                                 }
-                                if (val.trim().length < 2) {
-                                  return 'Model must be at least 2 characters';
+                                if (trimmed.length > 50) {
+                                  return 'Model cannot exceed 50 characters';
                                 }
                                 return null;
                               },
@@ -591,11 +585,9 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       switch (status) {
         case VehicleStatus.active:
           return AppColors.statusActive;
-        case VehicleStatus.inMaintenance:
+        case VehicleStatus.maintenance:
           return AppColors.statusMaintenance;
-        case VehicleStatus.outOfService:
-          return AppColors.statusOutOfService;
-        case VehicleStatus.reserved:
+        case VehicleStatus.inactive:
           return AppColors.statusReserved;
       }
     }

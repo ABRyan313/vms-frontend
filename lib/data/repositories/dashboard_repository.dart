@@ -31,7 +31,10 @@ class DashboardRepository extends ChangeNotifier {
       final data = response.data as Map<String, dynamic>;
       _summary = DashboardSummary.fromJson(data);
     } on DioException catch (e) {
-      _error = _extractErrorMessage(e);
+      _error = ApiClient.extractErrorMessage(
+        e,
+        fallback: 'Failed to load dashboard summary.',
+      );
     } catch (e) {
       _error = 'Failed to parse dashboard summary: $e';
     } finally {
@@ -46,19 +49,5 @@ class DashboardRepository extends ChangeNotifier {
     _error = null;
     _isLoading = false;
     notifyListeners();
-  }
-
-  String _extractErrorMessage(DioException e) {
-    if (e.response?.statusCode == 401) {
-      return 'Your session has expired. Please sign in again.';
-    }
-    final data = e.response?.data;
-    if (data is Map) {
-      final detail = data['detail'] ?? data['message'] ?? data['title'];
-      if (detail != null && detail.toString().trim().isNotEmpty) {
-        return detail.toString();
-      }
-    }
-    return e.message ?? 'Failed to load dashboard summary.';
   }
 }

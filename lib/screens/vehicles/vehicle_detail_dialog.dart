@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../data/repositories/vehicle_repository.dart';
 import '../../models/vehicle_model.dart';
 import '../../widgets/status_badge.dart';
+import 'vehicle_form_screen.dart';
 
-/// Clean detail modal presenting full technical specifications of a vehicle.
-/// Consistent corporate blue styling and clean typography.
-class VehicleDetailDialog extends StatelessWidget {
+/// Detail modal presenting backend vehicle specifications with live refresh.
+class VehicleDetailDialog extends StatefulWidget {
   final Vehicle vehicle;
 
   const VehicleDetailDialog({
@@ -21,6 +22,38 @@ class VehicleDetailDialog extends StatelessWidget {
   }
 
   @override
+  State<VehicleDetailDialog> createState() => _VehicleDetailDialogState();
+}
+
+class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
+  late Vehicle _vehicle;
+  bool _isRefreshing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _vehicle = widget.vehicle;
+    _refreshVehicle();
+  }
+
+  Future<void> _refreshVehicle() async {
+    if (_vehicle.id.isEmpty) return;
+    setState(() => _isRefreshing = true);
+    try {
+      final latest = await VehicleRepository().getVehicleById(_vehicle.id);
+      if (mounted) {
+        setState(() => _vehicle = latest);
+      }
+    } catch (_) {
+      // Keep the passed snapshot if background refresh fails.
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(
@@ -33,41 +66,50 @@ class VehicleDetailDialog extends StatelessWidget {
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(8),
+          Expanded(
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.directions_car,
+                    color: AppColors.primary,
+                    size: 22,
+                  ),
                 ),
-                child: const Icon(Icons.directions_car, color: AppColors.primary, size: 22),
-              ),
-              const SizedBox(width: 14),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    vehicle.displayName,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _vehicle.displayName,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        'Vehicle Number: ${_vehicle.vehicleNumber}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    'Vehicle Plate: ${vehicle.plateNumber}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
-          StatusBadge(status: vehicle.status),
+          const SizedBox(width: 12),
+          StatusBadge(status: _vehicle.status),
         ],
       ),
       content: SizedBox(
@@ -76,25 +118,14 @@ class VehicleDetailDialog extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (_isRefreshing) const LinearProgressIndicator(minHeight: 2),
               const Divider(height: 1),
               const SizedBox(height: 16),
-
-              // Specifications list
-              _buildSpecRow('Vehicle Number', vehicle.plateNumber),
-              _buildSpecRow('VIN Number', vehicle.vin),
-              _buildSpecRow('Brand / Manufacturer', vehicle.make),
-              _buildSpecRow('Model Variant', vehicle.model),
-              _buildSpecRow('Category', vehicle.type.label),
-              _buildSpecRow('Fuel / Powertrain', vehicle.fuelType.label),
-              _buildSpecRow('Odometer Reading', '${vehicle.mileage.toString()} km'),
-              _buildSpecRow('Assigned Driver', vehicle.assignedDriver ?? 'Unassigned'),
-              _buildSpecRow('Current Location', vehicle.location ?? 'Central Depot'),
-              _buildSpecRow(
-                'Last Service Date',
-                vehicle.lastServiceDate != null
-                    ? '${vehicle.lastServiceDate!.year}-${vehicle.lastServiceDate!.month.toString().padLeft(2, '0')}-${vehicle.lastServiceDate!.day.toString().padLeft(2, '0')}'
-                    : 'No records recorded',
-              ),
+              _buildSpecRow('Vehicle ID', '#${_vehicle.id}'),
+              _buildSpecRow('Vehicle Number', _vehicle.vehicleNumber),
+              _buildSpecRow('Brand / Manufacturer', _vehicle.brand),
+              _buildSpecRow('Model Variant', _vehicle.model),
+              _buildSpecRow('Operational Status', _vehicle.status.label),
             ],
           ),
         ),
@@ -103,6 +134,18 @@ class VehicleDetailDialog extends StatelessWidget {
         OutlinedButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Close'),
+        ),
+        ElevatedButton.icon(
+          onPressed: () {
+            Navigator.of(context).pop();
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => VehicleFormScreen(vehicleToEdit: _vehicle),
+              ),
+            );
+          },
+          icon: const Icon(Icons.edit_outlined, size: 16),
+          label: const Text('Edit Vehicle'),
         ),
       ],
     );

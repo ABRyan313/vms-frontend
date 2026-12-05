@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 class SearchBarWidget extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
+  final ValueChanged<String>? onSubmitted;
   final VoidCallback? onClear;
   final String hintText;
 
@@ -11,6 +12,7 @@ class SearchBarWidget extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onChanged,
+    this.onSubmitted,
     this.onClear,
     this.hintText = 'Search by plate, VIN, make, model...',
   });
@@ -22,6 +24,7 @@ class SearchBarWidget extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
+        onSubmitted: onSubmitted,
         style: const TextStyle(fontSize: 14),
         decoration: InputDecoration(
           hintText: hintText,

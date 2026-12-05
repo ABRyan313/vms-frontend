@@ -26,17 +26,12 @@ class StatusBadge extends StatelessWidget {
         bgColor = AppColors.statusActiveBg;
         borderColor = AppColors.statusActiveBorder;
         break;
-      case VehicleStatus.inMaintenance:
+      case VehicleStatus.maintenance:
         textColor = AppColors.statusMaintenance;
         bgColor = AppColors.statusMaintenanceBg;
         borderColor = AppColors.statusMaintenanceBorder;
         break;
-      case VehicleStatus.outOfService:
-        textColor = AppColors.statusOutOfService;
-        bgColor = AppColors.statusOutOfServiceBg;
-        borderColor = AppColors.statusOutOfServiceBorder;
-        break;
-      case VehicleStatus.reserved:
+      case VehicleStatus.inactive:
         textColor = AppColors.statusReserved;
         bgColor = AppColors.statusReservedBg;
         borderColor = AppColors.statusReservedBorder;
