@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../models/driver_model.dart';
 import '../models/vehicle_model.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/drivers/driver_form_screen.dart';
 import '../screens/shell/app_shell.dart';
 import '../screens/vehicles/vehicle_form_screen.dart';
 
@@ -11,6 +13,9 @@ class AppRoutes {
   static const String vehicles = '/vehicles';
   static const String vehicleRegister = '/vehicles/register';
   static const String vehicleEdit = '/vehicles/edit';
+  static const String drivers = '/drivers';
+  static const String driverRegister = '/drivers/register';
+  static const String driverEdit = '/drivers/edit';
 
   /// Generates the appropriate Route based on RouteSettings.
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -43,6 +48,25 @@ class AppRoutes {
         final vehicle = settings.arguments as Vehicle?;
         return MaterialPageRoute(
           builder: (_) => VehicleFormScreen(vehicleToEdit: vehicle),
+          settings: settings,
+        );
+
+      case drivers:
+        return MaterialPageRoute(
+          builder: (_) => const AppShell(initialIndex: 2),
+          settings: settings,
+        );
+
+      case driverRegister:
+        return MaterialPageRoute(
+          builder: (_) => const DriverFormScreen(),
+          settings: settings,
+        );
+
+      case driverEdit:
+        final driver = settings.arguments as Driver?;
+        return MaterialPageRoute(
+          builder: (_) => DriverFormScreen(driverToEdit: driver),
           settings: settings,
         );
 

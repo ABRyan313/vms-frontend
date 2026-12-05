@@ -1,43 +1,156 @@
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
+import '../models/driver_model.dart';
+import '../models/vehicle_document_model.dart';
 import '../models/vehicle_model.dart';
 
 /// Semantic Material 3 status badge widget matching corporate design specifications.
 /// High contrast, easy scanning in tables and cards.
 class StatusBadge extends StatelessWidget {
-  final VehicleStatus status;
+  final String label;
+  final Color textColor;
+  final Color bgColor;
+  final Color borderColor;
   final bool compact;
 
-  const StatusBadge({
+  const StatusBadge._({
     super.key,
-    required this.status,
+    required this.label,
+    required this.textColor,
+    required this.bgColor,
+    required this.borderColor,
     this.compact = false,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    Color textColor;
-    Color bgColor;
-    Color borderColor;
-
+  factory StatusBadge({
+    Key? key,
+    required VehicleStatus status,
+    bool compact = false,
+  }) {
     switch (status) {
       case VehicleStatus.active:
-        textColor = AppColors.statusActive;
-        bgColor = AppColors.statusActiveBg;
-        borderColor = AppColors.statusActiveBorder;
-        break;
+        return StatusBadge._(
+          key: key,
+          label: status.label,
+          textColor: AppColors.statusActive,
+          bgColor: AppColors.statusActiveBg,
+          borderColor: AppColors.statusActiveBorder,
+          compact: compact,
+        );
       case VehicleStatus.maintenance:
-        textColor = AppColors.statusMaintenance;
-        bgColor = AppColors.statusMaintenanceBg;
-        borderColor = AppColors.statusMaintenanceBorder;
-        break;
+        return StatusBadge._(
+          key: key,
+          label: status.label,
+          textColor: AppColors.statusMaintenance,
+          bgColor: AppColors.statusMaintenanceBg,
+          borderColor: AppColors.statusMaintenanceBorder,
+          compact: compact,
+        );
       case VehicleStatus.inactive:
-        textColor = AppColors.statusReserved;
-        bgColor = AppColors.statusReservedBg;
-        borderColor = AppColors.statusReservedBorder;
-        break;
+        return StatusBadge._(
+          key: key,
+          label: status.label,
+          textColor: AppColors.statusReserved,
+          bgColor: AppColors.statusReservedBg,
+          borderColor: AppColors.statusReservedBorder,
+          compact: compact,
+        );
     }
+  }
 
+  factory StatusBadge.driver({
+    Key? key,
+    required DriverStatus status,
+    bool compact = false,
+  }) {
+    switch (status) {
+      case DriverStatus.active:
+        return StatusBadge._(
+          key: key,
+          label: status.label,
+          textColor: AppColors.statusActive,
+          bgColor: AppColors.statusActiveBg,
+          borderColor: AppColors.statusActiveBorder,
+          compact: compact,
+        );
+      case DriverStatus.inactive:
+        return StatusBadge._(
+          key: key,
+          label: status.label,
+          textColor: AppColors.statusReserved,
+          bgColor: AppColors.statusReservedBg,
+          borderColor: AppColors.statusReservedBorder,
+          compact: compact,
+        );
+    }
+  }
+
+  factory StatusBadge.document({
+    Key? key,
+    required DocumentStatus status,
+    String? labelOverride,
+    bool compact = false,
+  }) {
+    switch (status) {
+      case DocumentStatus.valid:
+        return StatusBadge._(
+          key: key,
+          label: labelOverride ?? status.label,
+          textColor: AppColors.statusActive,
+          bgColor: AppColors.statusActiveBg,
+          borderColor: AppColors.statusActiveBorder,
+          compact: compact,
+        );
+      case DocumentStatus.expiringSoon:
+        return StatusBadge._(
+          key: key,
+          label: labelOverride ?? status.label,
+          textColor: AppColors.statusMaintenance,
+          bgColor: AppColors.statusMaintenanceBg,
+          borderColor: AppColors.statusMaintenanceBorder,
+          compact: compact,
+        );
+      case DocumentStatus.expired:
+        return StatusBadge._(
+          key: key,
+          label: labelOverride ?? status.label,
+          textColor: AppColors.statusOutOfService,
+          bgColor: AppColors.statusOutOfServiceBg,
+          borderColor: AppColors.statusOutOfServiceBorder,
+          compact: compact,
+        );
+      case DocumentStatus.unknown:
+        return StatusBadge._(
+          key: key,
+          label: labelOverride ?? status.label,
+          textColor: AppColors.statusReserved,
+          bgColor: AppColors.statusReservedBg,
+          borderColor: AppColors.statusReservedBorder,
+          compact: compact,
+        );
+    }
+  }
+
+  factory StatusBadge.custom({
+    Key? key,
+    required String label,
+    required Color textColor,
+    required Color bgColor,
+    required Color borderColor,
+    bool compact = false,
+  }) {
+    return StatusBadge._(
+      key: key,
+      label: label,
+      textColor: textColor,
+      bgColor: bgColor,
+      borderColor: borderColor,
+      compact: compact,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 9 : 12,
@@ -61,7 +174,7 @@ class StatusBadge extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            status.label,
+            label,
             style: TextStyle(
               color: textColor,
               fontWeight: FontWeight.w600,

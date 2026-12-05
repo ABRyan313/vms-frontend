@@ -7,6 +7,7 @@ import '../../data/repositories/dashboard_repository.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../dashboard/dashboard_screen.dart';
+import '../drivers/driver_list_screen.dart';
 import '../vehicles/vehicle_list_screen.dart';
 
 /// Navigation destination item definition for the Application Shell.
@@ -51,6 +52,11 @@ class _AppShellState extends State<AppShell> {
       title: 'Vehicles',
       icon: Icons.directions_car_outlined,
       selectedIcon: Icons.directions_car,
+    ),
+    NavItem(
+      title: 'Drivers',
+      icon: Icons.badge_outlined,
+      selectedIcon: Icons.badge,
     ),
   ];
 
@@ -97,6 +103,7 @@ class _AppShellState extends State<AppShell> {
         onNavigateToVehicles: () => _onSelectNav(1),
       ),
       const VehicleListScreen(),
+      const DriverListScreen(),
     ];
 
     return Scaffold(
