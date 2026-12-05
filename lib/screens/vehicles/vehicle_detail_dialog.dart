@@ -9,21 +9,32 @@ import '../../models/vehicle_model.dart';
 import '../../widgets/assignment_picker_dialog.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/status_badge.dart';
+import 'vehicle_documents_tab.dart';
 import 'vehicle_form_screen.dart';
 
-/// Detail modal presenting backend vehicle specifications and driver assignment management.
+/// Detail modal presenting backend vehicle specifications, driver assignment,
+/// and vehicle document management.
 class VehicleDetailDialog extends StatefulWidget {
   final Vehicle vehicle;
+  final int initialTabIndex;
 
   const VehicleDetailDialog({
     super.key,
     required this.vehicle,
+    this.initialTabIndex = 0,
   });
 
-  static Future<void> show(BuildContext context, Vehicle vehicle) {
+  static Future<void> show(
+    BuildContext context,
+    Vehicle vehicle, {
+    int initialTabIndex = 0,
+  }) {
     return showDialog(
       context: context,
-      builder: (ctx) => VehicleDetailDialog(vehicle: vehicle),
+      builder: (ctx) => VehicleDetailDialog(
+        vehicle: vehicle,
+        initialTabIndex: initialTabIndex,
+      ),
     );
   }
 
@@ -206,103 +217,161 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return Dialog(
+      backgroundColor: AppColors.surfaceLight,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: const BorderSide(color: AppColors.borderLight),
       ),
-      titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-      actionsPadding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.directions_car,
-                    color: AppColors.primary,
-                    size: 22,
-                  ),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 820, maxHeight: 660),
+        child: DefaultTabController(
+          length: 2,
+          initialIndex: widget.initialTabIndex.clamp(0, 1),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 20, 16, 12),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.directions_car,
+                        color: AppColors.primary,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _vehicle.displayName,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            'Vehicle Number: ${_vehicle.vehicleNumber}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    StatusBadge(status: _vehicle.status),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: AppColors.textSecondary,
+                      ),
+                      tooltip: 'Close',
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ),
+              if (_isRefreshing) const LinearProgressIndicator(minHeight: 2),
+
+              // Tabs
+              const TabBar(
+                labelColor: AppColors.primary,
+                unselectedLabelColor: AppColors.textSecondary,
+                indicatorColor: AppColors.primary,
+                tabs: [
+                  Tab(
+                    icon: Icon(Icons.info_outline, size: 18),
+                    text: 'Overview & Driver',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.folder_outlined, size: 18),
+                    text: 'Documents',
+                  ),
+                ],
+              ),
+              const Divider(height: 1),
+
+              // Tab Content
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: TabBarView(
                     children: [
-                      Text(
-                        _vehicle.displayName,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        'Vehicle Number: ${_vehicle.vehicleNumber}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
+                      _buildOverviewTab(),
+                      VehicleDocumentsTab(vehicle: _vehicle),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          StatusBadge(status: _vehicle.status),
-        ],
-      ),
-      content: SizedBox(
-        width: 500,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_isRefreshing) const LinearProgressIndicator(minHeight: 2),
+              ),
+
               const Divider(height: 1),
-              const SizedBox(height: 16),
-              _buildSpecRow('Vehicle ID', '#${_vehicle.id}'),
-              _buildSpecRow('Vehicle Number', _vehicle.vehicleNumber),
-              _buildSpecRow('Brand / Manufacturer', _vehicle.brand),
-              _buildSpecRow('Model Variant', _vehicle.model),
-              _buildSpecRow('Operational Status', _vehicle.status.label),
-              const SizedBox(height: 16),
-              const Divider(height: 1),
-              const SizedBox(height: 16),
-              _buildAssignedDriverSection(),
+              // Footer Actions
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Close'),
+                    ),
+                    const SizedBox(width: 12),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                VehicleFormScreen(vehicleToEdit: _vehicle),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      label: const Text('Edit Vehicle'),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ),
-      actions: [
-        OutlinedButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close'),
-        ),
-        ElevatedButton.icon(
-          onPressed: () {
-            Navigator.of(context).pop();
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => VehicleFormScreen(vehicleToEdit: _vehicle),
-              ),
-            );
-          },
-          icon: const Icon(Icons.edit_outlined, size: 16),
-          label: const Text('Edit Vehicle'),
-        ),
-      ],
+    );
+  }
+
+  Widget _buildOverviewTab() {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSpecRow('Vehicle ID', '#${_vehicle.id}'),
+          _buildSpecRow('Vehicle Number', _vehicle.vehicleNumber),
+          _buildSpecRow('Brand / Manufacturer', _vehicle.brand),
+          _buildSpecRow('Model Variant', _vehicle.model),
+          _buildSpecRow('Operational Status', _vehicle.status.label),
+          const SizedBox(height: 18),
+          const Divider(height: 1),
+          const SizedBox(height: 18),
+          _buildAssignedDriverSection(),
+        ],
+      ),
     );
   }
 
