@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/user_model.dart';
 import '../services/api_client.dart';
+import 'dashboard_repository.dart';
 
 /// Manages authentication state using the Spring Boot backend.
 class AuthRepository extends ChangeNotifier {
@@ -75,6 +76,7 @@ class AuthRepository extends ChangeNotifier {
     _token = null;
     _expiresAt = null;
     ApiClient.accessToken = null;
+    DashboardRepository().clear();
 
     notifyListeners();
   }

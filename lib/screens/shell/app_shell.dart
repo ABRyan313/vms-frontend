@@ -3,6 +3,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/dashboard_repository.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../dashboard/dashboard_screen.dart';
@@ -63,6 +64,9 @@ class _AppShellState extends State<AppShell> {
     setState(() {
       _currentIndex = index;
     });
+    if (index == 0) {
+      DashboardRepository().fetchSummary();
+    }
     if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
       Navigator.of(context).pop();
     }
