@@ -489,6 +489,20 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
                                         ),
                                         IconButton(
                                           icon: const Icon(
+                                            Icons.build_outlined,
+                                            size: 18,
+                                          ),
+                                          tooltip: 'Maintenance',
+                                          color: AppColors.textSecondary,
+                                          onPressed: () =>
+                                              VehicleDetailDialog.show(
+                                            context,
+                                            vehicle,
+                                            initialTabIndex: 2,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
                                             Icons.edit_outlined,
                                             size: 18,
                                           ),

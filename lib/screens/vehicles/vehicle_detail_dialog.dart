@@ -11,6 +11,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/status_badge.dart';
 import 'vehicle_documents_tab.dart';
 import 'vehicle_form_screen.dart';
+import 'vehicle_maintenance_tab.dart';
 
 /// Detail modal presenting backend vehicle specifications, driver assignment,
 /// and vehicle document management.
@@ -227,8 +228,8 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 820, maxHeight: 660),
         child: DefaultTabController(
-          length: 2,
-          initialIndex: widget.initialTabIndex.clamp(0, 1),
+          length: 3,
+          initialIndex: widget.initialTabIndex.clamp(0, 2),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -304,6 +305,10 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
                     icon: Icon(Icons.folder_outlined, size: 18),
                     text: 'Documents',
                   ),
+                  Tab(
+                    icon: Icon(Icons.build_outlined, size: 18),
+                    text: 'Maintenance',
+                  ),
                 ],
               ),
               const Divider(height: 1),
@@ -316,6 +321,7 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
                     children: [
                       _buildOverviewTab(),
                       VehicleDocumentsTab(vehicle: _vehicle),
+                      VehicleMaintenanceTab(vehicle: _vehicle),
                     ],
                   ),
                 ),
