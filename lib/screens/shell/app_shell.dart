@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/responsive.dart';
@@ -29,10 +30,7 @@ class NavItem {
 class AppShell extends StatefulWidget {
   final int initialIndex;
 
-  const AppShell({
-    super.key,
-    this.initialIndex = 0,
-  });
+  const AppShell({super.key, this.initialIndex = 0});
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -82,14 +80,16 @@ class _AppShellState extends State<AppShell> {
     final confirm = await ConfirmDialog.show(
       context,
       title: 'Sign Out',
-      message: 'Are you sure you want to sign out of the Vehicle Management System?',
+      message:
+          'Are you sure you want to sign out of the Vehicle Management System?',
       confirmLabel: 'Sign Out',
       isDestructive: true,
     );
 
     if (confirm == true && mounted) {
       AuthRepository().logout();
-      Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
     }
   }
 
@@ -99,9 +99,7 @@ class _AppShellState extends State<AppShell> {
     final user = AuthRepository().currentUser;
 
     final pages = [
-      DashboardScreen(
-        onNavigateToVehicles: () => _onSelectNav(1),
-      ),
+      DashboardScreen(onNavigateToVehicles: () => _onSelectNav(1)),
       const VehicleListScreen(),
       const DriverListScreen(),
     ];
@@ -121,10 +119,7 @@ class _AppShellState extends State<AppShell> {
                 _buildTopAppBar(isDesktop, user),
                 const Divider(height: 1),
                 Expanded(
-                  child: IndexedStack(
-                    index: _currentIndex,
-                    children: pages,
-                  ),
+                  child: IndexedStack(index: _currentIndex, children: pages),
                 ),
               ],
             ),
@@ -164,30 +159,36 @@ class _AppShellState extends State<AppShell> {
           const Spacer(),
 
           // System Status Pill (Green for active status)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.statusActiveBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.statusActiveBorder),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.cloud_done_outlined, size: 14, color: AppColors.statusActive),
-                SizedBox(width: 6),
-                Text(
-                  'System Online',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+          if (!Responsive.isMobile(context)) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.statusActiveBg,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.statusActiveBorder),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.cloud_done_outlined,
+                    size: 14,
                     color: AppColors.statusActive,
                   ),
-                ),
-              ],
+                  SizedBox(width: 6),
+                  Text(
+                    'System Online',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.statusActive,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 16),
+            const SizedBox(width: 16),
+          ],
 
           // User Profile Avatar & Name
           Row(
@@ -234,7 +235,11 @@ class _AppShellState extends State<AppShell> {
 
           // Logout Action Button
           IconButton(
-            icon: const Icon(Icons.logout, size: 19, color: AppColors.textSecondary),
+            icon: const Icon(
+              Icons.logout,
+              size: 19,
+              color: AppColors.textSecondary,
+            ),
             tooltip: 'Sign Out',
             onPressed: _handleLogout,
           ),
@@ -264,7 +269,11 @@ class _AppShellState extends State<AppShell> {
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.local_shipping, color: Colors.white, size: 20),
+                  child: const Icon(
+                    Icons.local_shipping,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 const Column(
@@ -321,18 +330,26 @@ class _AppShellState extends State<AppShell> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Material(
-                    color: isSelected ? AppColors.sidebarSelected : Colors.transparent,
+                    color: isSelected
+                        ? AppColors.sidebarSelected
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                     child: InkWell(
                       onTap: () => _onSelectNav(index),
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
                           border: isSelected
                               ? const Border(
-                                  left: BorderSide(color: AppColors.primary, width: 3),
+                                  left: BorderSide(
+                                    color: AppColors.primary,
+                                    width: 3,
+                                  ),
                                 )
                               : null,
                         ),
@@ -341,15 +358,21 @@ class _AppShellState extends State<AppShell> {
                             Icon(
                               isSelected ? item.selectedIcon : item.icon,
                               size: 19,
-                              color: isSelected ? Colors.white : const Color(0xFF94A3B8),
+                              color: isSelected
+                                  ? Colors.white
+                                  : const Color(0xFF94A3B8),
                             ),
                             const SizedBox(width: 12),
                             Text(
                               item.title,
                               style: TextStyle(
                                 fontSize: 13,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                color: isSelected ? Colors.white : const Color(0xFFCBD5E1),
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFFCBD5E1),
                               ),
                             ),
                           ],
@@ -402,7 +425,10 @@ class _AppShellState extends State<AppShell> {
                     ),
                     Text(
                       user?.name ?? 'Admin',
-                      style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+                      style: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -423,8 +449,12 @@ class _AppShellState extends State<AppShell> {
                   title: Text(
                     item.title,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : const Color(0xFFCBD5E1),
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      color: isSelected
+                          ? Colors.white
+                          : const Color(0xFFCBD5E1),
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                   selected: isSelected,
@@ -435,8 +465,14 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.logout, color: AppColors.statusOutOfService),
-            title: const Text('Sign Out', style: TextStyle(color: AppColors.statusOutOfService)),
+            leading: const Icon(
+              Icons.logout,
+              color: AppColors.statusOutOfService,
+            ),
+            title: const Text(
+              'Sign Out',
+              style: TextStyle(color: AppColors.statusOutOfService),
+            ),
             onTap: _handleLogout,
           ),
           const SizedBox(height: 12),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../core/constants/app_colors.dart';
 
 /// Polished empty-state widget for tables, lists, and filter results.
@@ -50,11 +51,7 @@ class EmptyStateWidget extends StatelessWidget {
                   ),
                 ),
                 child: Center(
-                  child: Icon(
-                    icon,
-                    size: 34,
-                    color: AppColors.primary,
-                  ),
+                  child: Icon(icon, size: 34, color: AppColors.primary),
                 ),
               ),
               const SizedBox(height: 20),
@@ -92,7 +89,10 @@ class EmptyStateWidget extends StatelessWidget {
                   runSpacing: 8,
                   children: activeFilters!.map((filter) {
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(16),
@@ -101,7 +101,11 @@ class EmptyStateWidget extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.filter_list, size: 12, color: AppColors.textSecondary),
+                          const Icon(
+                            Icons.filter_list,
+                            size: 12,
+                            color: AppColors.textSecondary,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             filter,
@@ -132,16 +136,23 @@ class EmptyStateWidget extends StatelessWidget {
                         icon: const Icon(Icons.refresh, size: 16),
                         label: Text(actionLabel!),
                         style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 12,
+                          ),
                         ),
                       ),
-                    if (secondaryActionLabel != null && onSecondaryAction != null)
+                    if (secondaryActionLabel != null &&
+                        onSecondaryAction != null)
                       OutlinedButton.icon(
                         onPressed: onSecondaryAction,
                         icon: const Icon(Icons.add, size: 16),
                         label: Text(secondaryActionLabel!),
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                         ),
                       ),
                   ],

@@ -36,9 +36,7 @@ class VehicleDocumentRepository extends ChangeNotifier {
     final response = await ApiClient.dio.get(
       '/vehicles/$vehicleId/documents/$documentId',
     );
-    return VehicleDocument.fromApiJson(
-      response.data as Map<String, dynamic>,
-    );
+    return VehicleDocument.fromApiJson(response.data as Map<String, dynamic>);
   }
 
   /// Uploads a new document or replaces an existing document of [documentType].

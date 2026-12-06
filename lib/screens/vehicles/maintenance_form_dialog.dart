@@ -71,9 +71,7 @@ class _MaintenanceFormDialogState extends State<MaintenanceFormDialog> {
     _vendorController = TextEditingController(
       text: existing?.workshopVendor ?? '',
     );
-    _notesController = TextEditingController(
-      text: existing?.notes ?? '',
-    );
+    _notesController = TextEditingController(text: existing?.notes ?? '');
   }
 
   @override
@@ -153,8 +151,11 @@ class _MaintenanceFormDialogState extends State<MaintenanceFormDialog> {
         );
       });
     } catch (e) {
+      debugPrint('Save maintenance record error: $e');
       if (!mounted) return;
-      setState(() => _errorMessage = e.toString());
+      setState(() {
+        _errorMessage = 'Unable to save maintenance record. Please try again.';
+      });
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -274,8 +275,11 @@ class _MaintenanceFormDialogState extends State<MaintenanceFormDialog> {
                                 return 'Service date is required';
                               }
                               final now = DateTime.now();
-                              final today =
-                                  DateTime(now.year, now.month, now.day);
+                              final today = DateTime(
+                                now.year,
+                                now.month,
+                                now.day,
+                              );
                               final selected = DateTime(
                                 _serviceDate.year,
                                 _serviceDate.month,

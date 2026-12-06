@@ -9,7 +9,8 @@ import '../services/api_client.dart';
 /// Handles driver-vehicle assignment operations against `/api/vehicles/{id}/driver`
 /// and `/api/drivers/{id}/vehicle`.
 class AssignmentRepository extends ChangeNotifier {
-  static final AssignmentRepository _instance = AssignmentRepository._internal();
+  static final AssignmentRepository _instance =
+      AssignmentRepository._internal();
 
   factory AssignmentRepository() => _instance;
 

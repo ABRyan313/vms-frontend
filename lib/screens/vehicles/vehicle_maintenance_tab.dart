@@ -16,10 +16,7 @@ import 'maintenance_form_dialog.dart';
 class VehicleMaintenanceTab extends StatefulWidget {
   final Vehicle vehicle;
 
-  const VehicleMaintenanceTab({
-    super.key,
-    required this.vehicle,
-  });
+  const VehicleMaintenanceTab({super.key, required this.vehicle});
 
   @override
   State<VehicleMaintenanceTab> createState() => _VehicleMaintenanceTabState();
@@ -49,8 +46,9 @@ class _VehicleMaintenanceTabState extends State<VehicleMaintenanceTab> {
     });
 
     try {
-      final records =
-          await VehicleMaintenanceRepository().getHistory(widget.vehicle.id);
+      final records = await VehicleMaintenanceRepository().getHistory(
+        widget.vehicle.id,
+      );
       if (mounted) {
         setState(() => _records = records);
       }
@@ -64,8 +62,11 @@ class _VehicleMaintenanceTabState extends State<VehicleMaintenanceTab> {
         });
       }
     } catch (e) {
+      debugPrint('Load maintenance history error: $e');
       if (mounted) {
-        setState(() => _error = e.toString());
+        setState(() {
+          _error = 'Unable to load maintenance history. Please try again.';
+        });
       }
     } finally {
       if (mounted) {
@@ -138,8 +139,9 @@ class _VehicleMaintenanceTabState extends State<VehicleMaintenanceTab> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-            isError ? AppColors.statusOutOfService : AppColors.statusActive,
+        backgroundColor: isError
+            ? AppColors.statusOutOfService
+            : AppColors.statusActive,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -198,50 +200,48 @@ class _VehicleMaintenanceTabState extends State<VehicleMaintenanceTab> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _error != null
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 36,
-                            color: AppColors.statusOutOfService,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          ElevatedButton(
-                            onPressed: _loadHistory,
-                            child: const Text('Retry'),
-                          ),
-                        ],
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 36,
+                        color: AppColors.statusOutOfService,
                       ),
-                    )
-                  : _records.isEmpty
-                      ? SingleChildScrollView(
-                          child: EmptyStateWidget(
-                            icon: Icons.build_circle_outlined,
-                            title: 'No Maintenance Records',
-                            description:
-                                'No service or repair history has been recorded for this vehicle yet.',
-                            actionLabel: 'Record Maintenance',
-                            onAction: () => _openFormDialog(),
-                          ),
-                        )
-                      : ListView.separated(
-                          itemCount: _records.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, index) =>
-                              _buildRecordCard(_records[index]),
+                      const SizedBox(height: 10),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
                         ),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: _loadHistory,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                )
+              : _records.isEmpty
+              ? SingleChildScrollView(
+                  child: EmptyStateWidget(
+                    icon: Icons.build_circle_outlined,
+                    title: 'No Maintenance Records',
+                    description: 'No service or repair history has been recorded for this vehicle yet.',
+                    actionLabel: 'Record Maintenance',
+                    onAction: () => _openFormDialog(),
+                  ),
+                )
+              : ListView.separated(
+                  itemCount: _records.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) =>
+                      _buildRecordCard(_records[index]),
+                ),
         ),
       ],
     );

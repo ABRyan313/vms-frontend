@@ -16,10 +16,7 @@ import 'driver_form_screen.dart';
 class DriverDetailDialog extends StatefulWidget {
   final Driver driver;
 
-  const DriverDetailDialog({
-    super.key,
-    required this.driver,
-  });
+  const DriverDetailDialog({super.key, required this.driver});
 
   static Future<void> show(BuildContext context, Driver driver) {
     return showDialog(
@@ -48,10 +45,7 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
   }
 
   Future<void> _loadData() async {
-    await Future.wait([
-      _refreshDriver(),
-      _loadAssignedVehicle(),
-    ]);
+    await Future.wait([_refreshDriver(), _loadAssignedVehicle()]);
   }
 
   Future<void> _refreshDriver() async {
@@ -78,8 +72,9 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
     });
 
     try {
-      final vehicle =
-          await AssignmentRepository().getVehicleByDriverId(_driver.id);
+      final vehicle = await AssignmentRepository().getVehicleByDriverId(
+        _driver.id,
+      );
       if (mounted) {
         setState(() => _assignedVehicle = vehicle);
       }
@@ -93,8 +88,12 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
         });
       }
     } catch (e) {
+      debugPrint('Load assigned vehicle error: $e');
       if (mounted) {
-        setState(() => _assignmentError = e.toString());
+        setState(() {
+          _assignmentError =
+              'Unable to load assigned vehicle. Please try again.';
+        });
       }
     } finally {
       if (mounted) {
@@ -109,8 +108,7 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
       title: 'Assign Vehicle to ${_driver.name}',
       subtitle: 'Select a fleet vehicle to assign to this driver.',
       searchHint: 'Search by vehicle number...',
-      notice:
-          'Assigning a vehicle replaces any existing assignment on that vehicle or this driver.',
+      notice: 'Assigning a vehicle replaces any existing assignment on that vehicle or this driver.',
       itemIcon: Icons.directions_car_outlined,
       onLoadItems: (query) => AssignmentRepository()
           .searchVehiclesForAssignment(vehicleNumberQuery: query),
@@ -136,10 +134,7 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
     } on DioException catch (e) {
       if (!mounted) return;
       _showFeedback(
-        ApiClient.extractErrorMessage(
-          e,
-          fallback: 'Failed to assign vehicle.',
-        ),
+        ApiClient.extractErrorMessage(e, fallback: 'Failed to assign vehicle.'),
         isError: true,
       );
     } finally {
@@ -193,8 +188,9 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-            isError ? AppColors.statusOutOfService : AppColors.statusActive,
+        backgroundColor: isError
+            ? AppColors.statusOutOfService
+            : AppColors.statusActive,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -240,6 +236,7 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         'License: ${_driver.licenseNumber}',
@@ -248,6 +245,7 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
                           fontWeight: FontWeight.w500,
                           color: AppColors.textSecondary,
                         ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -278,8 +276,8 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
                 _driver.isLicenseExpired
                     ? '${_driver.formattedLicenseExpiry} (Expired)'
                     : _driver.isLicenseExpiringSoon
-                        ? '${_driver.formattedLicenseExpiry} (Expiring Soon)'
-                        : _driver.formattedLicenseExpiry,
+                    ? '${_driver.formattedLicenseExpiry} (Expiring Soon)'
+                    : _driver.formattedLicenseExpiry,
               ),
               _buildSpecRow('Address', _driver.address ?? 'Not provided'),
               const SizedBox(height: 16),
@@ -335,8 +333,9 @@ class _DriverDetailDialogState extends State<DriverDetailDialog> {
               ),
               if (!_isLoadingAssignment && _assignmentError == null)
                 TextButton.icon(
-                  onPressed:
-                      _isMutatingAssignment ? null : _handleAssignVehicle,
+                  onPressed: _isMutatingAssignment
+                      ? null
+                      : _handleAssignVehicle,
                   icon: const Icon(Icons.swap_horiz, size: 16),
                   label: Text(
                     _assignedVehicle == null

@@ -15,7 +15,9 @@ class VehicleMaintenanceRepository extends ChangeNotifier {
 
   /// Fetches maintenance history for [vehicleId] ordered newest first.
   Future<List<VehicleMaintenance>> getHistory(String vehicleId) async {
-    final response = await ApiClient.dio.get('/vehicles/$vehicleId/maintenance');
+    final response = await ApiClient.dio.get(
+      '/vehicles/$vehicleId/maintenance',
+    );
     final items = response.data as List<dynamic>? ?? const [];
     return items
         .map(

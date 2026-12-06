@@ -9,6 +9,7 @@ import '../../models/driver_model.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/full_width_table.dart';
 import '../../widgets/search_bar_widget.dart';
 import '../../widgets/status_badge.dart';
 import 'driver_detail_dialog.dart';
@@ -84,8 +85,9 @@ class _DriverListScreenState extends State<DriverListScreen> {
       page: page - 1,
       size: _rowsPerPage,
       name: _searchField == _DriverSearchField.name ? query : null,
-      licenseNumber:
-          _searchField == _DriverSearchField.licenseNumber ? query : null,
+      licenseNumber: _searchField == _DriverSearchField.licenseNumber
+          ? query
+          : null,
       status: _statusFilter,
       sort: _selectedSort,
     );
@@ -107,9 +109,7 @@ class _DriverListScreenState extends State<DriverListScreen> {
 
   void _handleEdit(Driver driver) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => DriverFormScreen(driverToEdit: driver),
-      ),
+      MaterialPageRoute(builder: (_) => DriverFormScreen(driverToEdit: driver)),
     );
   }
 
@@ -144,9 +144,7 @@ class _DriverListScreenState extends State<DriverListScreen> {
                 size: 20,
               ),
               const SizedBox(width: 10),
-              Expanded(
-                child: Text('Driver "${driver.name}" removed.'),
-              ),
+              Expanded(child: Text('Driver "${driver.name}" removed.')),
             ],
           ),
           backgroundColor: AppColors.statusActive,
@@ -169,11 +167,12 @@ class _DriverListScreenState extends State<DriverListScreen> {
         ),
       );
     } catch (e) {
+      debugPrint('Delete driver error: $e');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('An unexpected error occurred: $e'),
+        const SnackBar(
+          content: Text('An unexpected error occurred. Please try again.'),
           backgroundColor: AppColors.statusOutOfService,
           behavior: SnackBarBehavior.floating,
         ),
@@ -190,8 +189,8 @@ class _DriverListScreenState extends State<DriverListScreen> {
       listenable: driverRepo,
       builder: (context, _) {
         final pageItems = driverRepo.drivers;
-        final hasActiveFilters = _searchController.text.trim().isNotEmpty ||
-            _statusFilter != null;
+        final hasActiveFilters =
+            _searchController.text.trim().isNotEmpty || _statusFilter != null;
 
         final activeFilterTags = <String>[];
         if (_searchController.text.trim().isNotEmpty) {
@@ -243,17 +242,15 @@ class _DriverListScreenState extends State<DriverListScreen> {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            SizedBox(
-                              width: 220,
-                              child: _buildSortDropdown(),
-                            ),
+                            SizedBox(width: 220, child: _buildSortDropdown()),
                             const SizedBox(width: 12),
                             OutlinedButton.icon(
                               onPressed: _applyFilter,
                               icon: const Icon(Icons.filter_list, size: 16),
                               label: const Text('Filter List'),
                             ),
-                            if (hasActiveFilters || _selectedSort != 'id,desc') ...[
+                            if (hasActiveFilters ||
+                                _selectedSort != 'id,desc') ...[
                               const SizedBox(width: 8),
                               TextButton.icon(
                                 onPressed: _clearFilters,
@@ -388,128 +385,133 @@ class _DriverListScreenState extends State<DriverListScreen> {
                         description: hasActiveFilters
                             ? 'No drivers match your search or filter criteria. Try resetting the filters.'
                             : 'Your driver roster is currently empty. Add your first driver to get started.',
-                        activeFilters:
-                            hasActiveFilters ? activeFilterTags : null,
-                        actionLabel:
-                            hasActiveFilters ? 'Reset Filters' : 'New Driver',
+                        activeFilters: hasActiveFilters
+                            ? activeFilterTags
+                            : null,
+                        actionLabel: hasActiveFilters
+                            ? 'Reset Filters'
+                            : 'New Driver',
                         onAction: hasActiveFilters
                             ? _clearFilters
-                            : () => Navigator.of(context)
-                                .pushNamed(AppRoutes.driverRegister),
-                        secondaryActionLabel:
-                            hasActiveFilters ? 'New Driver' : null,
+                            : () =>
+                                  Navigator.of(context)
+                                      .pushNamed(AppRoutes.driverRegister),
+                        secondaryActionLabel: hasActiveFilters
+                            ? 'New Driver'
+                            : null,
                         onSecondaryAction: hasActiveFilters
-                            ? () => Navigator.of(context)
-                                .pushNamed(AppRoutes.driverRegister)
+                            ? () =>
+                                  Navigator.of(context)
+                                      .pushNamed(AppRoutes.driverRegister)
                             : null,
                       )
                     else
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 860),
-                          child: DataTable(
-                            headingRowHeight: 44,
-                            dataRowMinHeight: 60,
-                            dataRowMaxHeight: 64,
-                            columns: const [
-                              DataColumn(label: Text('DRIVER NAME')),
-                              DataColumn(label: Text('PHONE')),
-                              DataColumn(label: Text('LICENSE NO.')),
-                              DataColumn(label: Text('LICENSE EXPIRY')),
-                              DataColumn(label: Text('STATUS')),
-                              DataColumn(label: Text('ACTION')),
-                            ],
-                            rows: pageItems.map((driver) {
-                              return DataRow(
-                                cells: [
-                                  DataCell(
-                                    InkWell(
-                                      onTap: () => DriverDetailDialog.show(
-                                        context,
-                                        driver,
-                                      ),
-                                      borderRadius: BorderRadius.circular(6),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 4,
-                                        ),
-                                        child: Text(
-                                          driver.name,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.primary,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  DataCell(Text(driver.phone)),
-                                  DataCell(
-                                    Text(
-                                      driver.licenseNumber,
-                                      style: const TextStyle(
-                                        fontFamily: 'monospace',
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                  DataCell(_buildLicenseExpiryCell(driver)),
-                                  DataCell(
-                                    StatusBadge.driver(status: driver.status),
-                                  ),
-                                  DataCell(
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.visibility_outlined,
-                                            size: 18,
-                                          ),
-                                          tooltip: 'View Details & Assignment',
-                                          color: AppColors.textSecondary,
-                                          onPressed: () =>
-                                              DriverDetailDialog.show(
-                                            context,
-                                            driver,
-                                          ),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.edit_outlined,
-                                            size: 18,
-                                          ),
-                                          tooltip: 'Edit',
-                                          color: AppColors.primary,
-                                          onPressed: () => _handleEdit(driver),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                            size: 18,
-                                          ),
-                                          tooltip: 'Delete',
-                                          color: AppColors.statusOutOfService,
-                                          onPressed: () =>
-                                              _handleDelete(driver),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }).toList(),
+                      FullWidthTable(
+                        minWidth: 860,
+                        columns: const [
+                          FullWidthTableColumn(
+                            label: 'DRIVER NAME',
+                            width: FlexColumnWidth(2.3),
                           ),
-                        ),
+                          FullWidthTableColumn(
+                            label: 'PHONE',
+                            width: FlexColumnWidth(1.8),
+                          ),
+                          FullWidthTableColumn(
+                            label: 'LICENSE NO.',
+                            width: FlexColumnWidth(1.9),
+                          ),
+                          FullWidthTableColumn(
+                            label: 'LICENSE EXPIRY',
+                            width: FlexColumnWidth(1.8),
+                          ),
+                          FullWidthTableColumn(
+                            label: 'STATUS',
+                            width: FlexColumnWidth(1.4),
+                          ),
+                          FullWidthTableColumn(
+                            label: 'ACTION',
+                            width: FixedColumnWidth(156),
+                            alignment: Alignment.centerRight,
+                          ),
+                        ],
+                        rows: pageItems.map((driver) {
+                          return [
+                            InkWell(
+                              onTap: () =>
+                                  DriverDetailDialog.show(context, driver),
+                              borderRadius: BorderRadius.circular(6),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
+                                child: Text(
+                                  driver.name,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.primary,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            Text(driver.phone, overflow: TextOverflow.ellipsis),
+                            Text(
+                              driver.licenseNumber,
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            _buildLicenseExpiryCell(driver),
+                            StatusBadge.driver(status: driver.status),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.visibility_outlined,
+                                    size: 18,
+                                  ),
+                                  tooltip: 'View Details & Assignment',
+                                  color: AppColors.textSecondary,
+                                  onPressed: () =>
+                                      DriverDetailDialog.show(context, driver),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 18,
+                                  ),
+                                  tooltip: 'Edit',
+                                  color: AppColors.primary,
+                                  onPressed: () => _handleEdit(driver),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    size: 18,
+                                  ),
+                                  tooltip: 'Delete',
+                                  color: AppColors.statusOutOfService,
+                                  onPressed: () => _handleDelete(driver),
+                                ),
+                              ],
+                            ),
+                          ];
+                        }).toList(),
                       ),
 
                     if (!driverRepo.isLoading &&
                         driverRepo.error == null &&
-                        totalItems > 0)
+                        totalItems > 0) ...[
+                      const Divider(height: 1),
                       _buildPagination(totalItems, totalPages, safePage),
+                    ],
                   ],
                 ),
               ),
@@ -636,9 +638,7 @@ class _DriverListScreenState extends State<DriverListScreen> {
     final effectiveColor = activeColor ?? AppColors.primary;
 
     return Material(
-      color: isSelected
-          ? effectiveColor.withValues(alpha: 0.12)
-          : Colors.white,
+      color: isSelected ? effectiveColor.withValues(alpha: 0.12) : Colors.white,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -748,91 +748,102 @@ class _DriverListScreenState extends State<DriverListScreen> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            '$totalItems record${totalItems != 1 ? 's' : ''}  •  Page $currentPage of $totalPages',
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 10,
+          children: [
+            Text(
+              '$totalItems record${totalItems != 1 ? 's' : ''}  •  Page $currentPage of $totalPages',
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-          Row(
-            children: [
-              _pageButton(
-                icon: Icons.first_page,
-                tooltip: 'First page',
-                enabled: canPrev,
-                onTap: () => _loadPage(1),
-              ),
-              _pageButton(
-                icon: Icons.chevron_left,
-                tooltip: 'Previous page',
-                enabled: canPrev,
-                onTap: () => _loadPage(currentPage - 1),
-              ),
-              ...List.generate(totalPages.clamp(0, 5), (i) {
-                int page;
-                if (totalPages <= 5) {
-                  page = i + 1;
-                } else if (currentPage <= 3) {
-                  page = i + 1;
-                } else if (currentPage >= totalPages - 2) {
-                  page = totalPages - 4 + i;
-                } else {
-                  page = currentPage - 2 + i;
-                }
-
-                final isActive = page == currentPage;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: InkWell(
-                    onTap: () => _loadPage(page),
-                    borderRadius: BorderRadius.circular(6),
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color:
-                            isActive ? AppColors.primary : Colors.transparent,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: isActive
-                              ? AppColors.primary
-                              : AppColors.borderMedium,
-                        ),
-                      ),
-                      child: Text(
-                        '$page',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: isActive
-                              ? Colors.white
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _pageButton(
+                    icon: Icons.first_page,
+                    tooltip: 'First page',
+                    enabled: canPrev,
+                    onTap: () => _loadPage(1),
                   ),
-                );
-              }),
-              _pageButton(
-                icon: Icons.chevron_right,
-                tooltip: 'Next page',
-                enabled: canNext,
-                onTap: () => _loadPage(currentPage + 1),
+                  _pageButton(
+                    icon: Icons.chevron_left,
+                    tooltip: 'Previous page',
+                    enabled: canPrev,
+                    onTap: () => _loadPage(currentPage - 1),
+                  ),
+                  ...List.generate(totalPages.clamp(0, 5), (i) {
+                    int page;
+                    if (totalPages <= 5) {
+                      page = i + 1;
+                    } else if (currentPage <= 3) {
+                      page = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      page = totalPages - 4 + i;
+                    } else {
+                      page = currentPage - 2 + i;
+                    }
+
+                    final isActive = page == currentPage;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: InkWell(
+                        onTap: () => _loadPage(page),
+                        borderRadius: BorderRadius.circular(6),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: isActive
+                                ? AppColors.primary
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: isActive
+                                  ? AppColors.primary
+                                  : AppColors.borderMedium,
+                            ),
+                          ),
+                          child: Text(
+                            '$page',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: isActive
+                                  ? Colors.white
+                                  : AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                  _pageButton(
+                    icon: Icons.chevron_right,
+                    tooltip: 'Next page',
+                    enabled: canNext,
+                    onTap: () => _loadPage(currentPage + 1),
+                  ),
+                  _pageButton(
+                    icon: Icons.last_page,
+                    tooltip: 'Last page',
+                    enabled: canNext,
+                    onTap: () => _loadPage(totalPages),
+                  ),
+                ],
               ),
-              _pageButton(
-                icon: Icons.last_page,
-                tooltip: 'Last page',
-                enabled: canNext,
-                onTap: () => _loadPage(totalPages),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

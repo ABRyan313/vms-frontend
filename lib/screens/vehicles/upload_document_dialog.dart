@@ -87,7 +87,9 @@ class _UploadDocumentDialogState extends State<UploadDocumentDialog> {
       text: VehicleDocument.formatIsoDate(_issueDate),
     );
     _expiryDateController = TextEditingController(
-      text: _expiryDate != null ? VehicleDocument.formatIsoDate(_expiryDate!) : '',
+      text: _expiryDate != null
+          ? VehicleDocument.formatIsoDate(_expiryDate!)
+          : '',
     );
   }
 
@@ -153,8 +155,9 @@ class _UploadDocumentDialogState extends State<UploadDocumentDialog> {
         _selectedFileSize = bytes.length;
       });
     } catch (e) {
+      debugPrint('Pick document file error: $e');
       setState(() {
-        _errorMessage = 'Could not select file: $e';
+        _errorMessage = 'Could not read the selected file. Please try again.';
       });
     }
   }
@@ -250,8 +253,11 @@ class _UploadDocumentDialogState extends State<UploadDocumentDialog> {
       if (!mounted) return;
       setState(() => _errorMessage = e.message);
     } catch (e) {
+      debugPrint('Upload document error: $e');
       if (!mounted) return;
-      setState(() => _errorMessage = e.toString());
+      setState(() {
+        _errorMessage = 'Unable to upload document. Please try again.';
+      });
     } finally {
       if (mounted) {
         setState(() => _isUploading = false);
@@ -458,11 +464,11 @@ class _UploadDocumentDialogState extends State<UploadDocumentDialog> {
                           child: Icon(
                             _selectedFilename == null
                                 ? Icons.upload_file_outlined
-                                : (_selectedFilename!
-                                        .toLowerCase()
-                                        .endsWith('.pdf')
-                                    ? Icons.picture_as_pdf_outlined
-                                    : Icons.image_outlined),
+                                : (_selectedFilename!.toLowerCase().endsWith(
+                                        '.pdf',
+                                      )
+                                      ? Icons.picture_as_pdf_outlined
+                                      : Icons.image_outlined),
                             color: AppColors.primary,
                             size: 22,
                           ),
@@ -473,7 +479,8 @@ class _UploadDocumentDialogState extends State<UploadDocumentDialog> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _selectedFilename ?? 'Choose PDF, JPEG, or PNG file',
+                                _selectedFilename ??
+                                    'Choose PDF, JPEG, or PNG file',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -581,8 +588,9 @@ class _UploadDocumentDialogState extends State<UploadDocumentDialog> {
                                         color: AppColors.textMuted,
                                       ),
                                       tooltip: 'Clear expiry date',
-                                      onPressed:
-                                          _isUploading ? null : _clearExpiryDate,
+                                      onPressed: _isUploading
+                                          ? null
+                                          : _clearExpiryDate,
                                     )
                                   : null,
                             ),
@@ -625,8 +633,8 @@ class _UploadDocumentDialogState extends State<UploadDocumentDialog> {
             _isUploading
                 ? 'Uploading...'
                 : (_isReplacingSelectedType
-                    ? 'Replace Document'
-                    : 'Upload Document'),
+                      ? 'Replace Document'
+                      : 'Upload Document'),
           ),
         ),
       ],

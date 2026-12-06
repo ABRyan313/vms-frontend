@@ -100,7 +100,8 @@ class DriverRepository extends ChangeNotifier {
         fallback: 'Failed to load drivers.',
       );
     } catch (e) {
-      _error = e.toString();
+      debugPrint('Driver fetch error: $e');
+      _error = 'Unable to load drivers right now. Please try again.';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -157,8 +158,9 @@ class DriverRepository extends ChangeNotifier {
     await ApiClient.dio.delete('/drivers/$id');
 
     final remainingOnPage = _drivers.where((d) => d.id != id).length;
-    final nextPage =
-        remainingOnPage == 0 && _currentPage > 0 ? _currentPage - 1 : _currentPage;
+    final nextPage = remainingOnPage == 0 && _currentPage > 0
+        ? _currentPage - 1
+        : _currentPage;
 
     await refreshCurrentQuery(page: nextPage);
   }

@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+
+import '../data/repositories/auth_repository.dart';
 import '../models/driver_model.dart';
 import '../models/vehicle_model.dart';
 import '../screens/auth/login_screen.dart';
+import '../screens/auth/register_screen.dart';
 import '../screens/drivers/driver_form_screen.dart';
 import '../screens/shell/app_shell.dart';
 import '../screens/vehicles/vehicle_form_screen.dart';
 
-/// Centralized route definitions and generator for the VMS frontend application.
+/// Centralized route definitions, auth guard, and generator for the VMS frontend.
 class AppRoutes {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   static const String login = '/login';
+  static const String register = '/register';
   static const String dashboard = '/dashboard';
   static const String vehicles = '/vehicles';
   static const String vehicleRegister = '/vehicles/register';
@@ -17,15 +24,31 @@ class AppRoutes {
   static const String driverRegister = '/drivers/register';
   static const String driverEdit = '/drivers/edit';
 
-  /// Generates the appropriate Route based on RouteSettings.
+  /// Generates the appropriate Route based on RouteSettings and auth state.
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
-    switch (settings.name) {
-      case login:
-        return MaterialPageRoute(
-          builder: (_) => const LoginScreen(),
-          settings: settings,
-        );
+    if (settings.name == login) {
+      return MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+        settings: settings,
+      );
+    }
 
+    if (settings.name == register) {
+      return MaterialPageRoute(
+        builder: (_) => const RegisterScreen(),
+        settings: settings,
+      );
+    }
+
+    // Protect all authenticated application routes.
+    if (!AuthRepository().isAuthenticated) {
+      return MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+        settings: const RouteSettings(name: login),
+      );
+    }
+
+    switch (settings.name) {
       case dashboard:
         return MaterialPageRoute(
           builder: (_) => const AppShell(initialIndex: 0),
@@ -71,10 +94,9 @@ class AppRoutes {
         );
 
       default:
-        // Default fallback route is Login
         return MaterialPageRoute(
-          builder: (_) => const LoginScreen(),
-          settings: settings,
+          builder: (_) => const AppShell(initialIndex: 0),
+          settings: const RouteSettings(name: dashboard),
         );
     }
   }

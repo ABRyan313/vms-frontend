@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../data/repositories/assignment_repository.dart';
 import '../../data/repositories/vehicle_repository.dart';
 import '../../data/services/api_client.dart';
@@ -59,10 +61,7 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
   }
 
   Future<void> _loadData() async {
-    await Future.wait([
-      _refreshVehicle(),
-      _loadAssignedDriver(),
-    ]);
+    await Future.wait([_refreshVehicle(), _loadAssignedDriver()]);
   }
 
   Future<void> _refreshVehicle() async {
@@ -94,8 +93,9 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
     });
 
     try {
-      final driver =
-          await AssignmentRepository().getDriverByVehicleId(_vehicle.id);
+      final driver = await AssignmentRepository().getDriverByVehicleId(
+        _vehicle.id,
+      );
       if (mounted) {
         setState(() => _assignedDriver = driver);
       }
@@ -109,8 +109,12 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
         });
       }
     } catch (e) {
+      debugPrint('Load assigned driver error: $e');
       if (mounted) {
-        setState(() => _assignmentError = e.toString());
+        setState(() {
+          _assignmentError =
+              'Unable to load assigned driver. Please try again.';
+        });
       }
     } finally {
       if (mounted) {
@@ -125,14 +129,14 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
       title: 'Assign Driver to ${_vehicle.vehicleNumber}',
       subtitle: 'Select a driver for ${_vehicle.displayName}.',
       searchHint: 'Search by driver name...',
-      notice:
-          'Assigning a driver replaces any previous assignment on this vehicle or that driver.',
+      notice: 'Assigning a driver replaces any previous assignment on this vehicle or that driver.',
       itemIcon: Icons.person_outline,
       onLoadItems: (query) =>
           AssignmentRepository().searchDriversForAssignment(nameQuery: query),
       titleBuilder: (d) => d.name,
       subtitleBuilder: (d) => '${d.phone} • License: ${d.licenseNumber}',
-      trailingBuilder: (d) => StatusBadge.driver(status: d.status, compact: true),
+      trailingBuilder: (d) =>
+          StatusBadge.driver(status: d.status, compact: true),
     );
 
     if (selectedDriver == null || !mounted) return;
@@ -152,10 +156,7 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
     } on DioException catch (e) {
       if (!mounted) return;
       _showFeedback(
-        ApiClient.extractErrorMessage(
-          e,
-          fallback: 'Failed to assign driver.',
-        ),
+        ApiClient.extractErrorMessage(e, fallback: 'Failed to assign driver.'),
         isError: true,
       );
     } finally {
@@ -209,8 +210,9 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-            isError ? AppColors.statusOutOfService : AppColors.statusActive,
+        backgroundColor: isError
+            ? AppColors.statusOutOfService
+            : AppColors.statusActive,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -262,6 +264,7 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                           Text(
                             'Vehicle Number: ${_vehicle.vehicleNumber}',
@@ -270,6 +273,7 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
                               fontWeight: FontWeight.w500,
                               color: AppColors.textSecondary,
                             ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
@@ -292,11 +296,15 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
               if (_isRefreshing) const LinearProgressIndicator(minHeight: 2),
 
               // Tabs
-              const TabBar(
+              TabBar(
+                isScrollable: Responsive.isMobile(context),
+                tabAlignment: Responsive.isMobile(context)
+                    ? TabAlignment.start
+                    : TabAlignment.fill,
                 labelColor: AppColors.primary,
                 unselectedLabelColor: AppColors.textSecondary,
                 indicatorColor: AppColors.primary,
-                tabs: [
+                tabs: const [
                   Tab(
                     icon: Icon(Icons.info_outline, size: 18),
                     text: 'Overview & Driver',
@@ -405,8 +413,7 @@ class _VehicleDetailDialogState extends State<VehicleDetailDialog> {
               ),
               if (!_isLoadingAssignment && _assignmentError == null)
                 TextButton.icon(
-                  onPressed:
-                      _isMutatingAssignment ? null : _handleAssignDriver,
+                  onPressed: _isMutatingAssignment ? null : _handleAssignDriver,
                   icon: const Icon(Icons.person_add_alt_1, size: 16),
                   label: Text(
                     _assignedDriver == null ? 'Assign Driver' : 'Change Driver',

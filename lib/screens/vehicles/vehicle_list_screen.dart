@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/repositories/vehicle_repository.dart';
@@ -8,6 +9,7 @@ import '../../models/vehicle_model.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/full_width_table.dart';
 import '../../widgets/search_bar_widget.dart';
 import '../../widgets/status_badge.dart';
 import 'vehicle_detail_dialog.dart';
@@ -84,8 +86,9 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
     await VehicleRepository().fetchVehicles(
       page: page - 1,
       size: _rowsPerPage,
-      vehicleNumber:
-          _searchField == _VehicleSearchField.vehicleNumber ? query : null,
+      vehicleNumber: _searchField == _VehicleSearchField.vehicleNumber
+          ? query
+          : null,
       brand: _searchField == _VehicleSearchField.brand ? query : null,
       model: _searchField == _VehicleSearchField.model ? query : null,
       status: _statusFilter,
@@ -173,11 +176,12 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
         ),
       );
     } catch (e) {
+      debugPrint('Delete vehicle error: $e');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('An unexpected error occurred: $e'),
+        const SnackBar(
+          content: Text('An unexpected error occurred. Please try again.'),
           backgroundColor: AppColors.statusOutOfService,
           behavior: SnackBarBehavior.floating,
         ),
@@ -194,8 +198,8 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
       listenable: vehicleRepo,
       builder: (context, _) {
         final pageItems = vehicleRepo.vehicles;
-        final hasActiveFilters = _searchController.text.trim().isNotEmpty ||
-            _statusFilter != null;
+        final hasActiveFilters =
+            _searchController.text.trim().isNotEmpty || _statusFilter != null;
 
         final activeFilterTags = <String>[];
         if (_searchController.text.trim().isNotEmpty) {
@@ -247,17 +251,15 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            SizedBox(
-                              width: 210,
-                              child: _buildSortDropdown(),
-                            ),
+                            SizedBox(width: 210, child: _buildSortDropdown()),
                             const SizedBox(width: 12),
                             OutlinedButton.icon(
                               onPressed: _applyFilter,
                               icon: const Icon(Icons.filter_list, size: 16),
                               label: const Text('Filter List'),
                             ),
-                            if (hasActiveFilters || _selectedSort != 'id,desc') ...[
+                            if (hasActiveFilters ||
+                                _selectedSort != 'id,desc') ...[
                               const SizedBox(width: 8),
                               TextButton.icon(
                                 onPressed: _clearFilters,
@@ -392,148 +394,150 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
                         description: hasActiveFilters
                             ? 'No vehicles match your search or filter criteria. Try resetting the filters.'
                             : 'Your fleet inventory is currently empty. Add your first vehicle to get started.',
-                        activeFilters:
-                            hasActiveFilters ? activeFilterTags : null,
-                        actionLabel:
-                            hasActiveFilters ? 'Reset Filters' : 'New Vehicle',
+                        activeFilters: hasActiveFilters
+                            ? activeFilterTags
+                            : null,
+                        actionLabel: hasActiveFilters
+                            ? 'Reset Filters'
+                            : 'New Vehicle',
                         onAction: hasActiveFilters
                             ? _clearFilters
-                            : () => Navigator.of(context)
-                                .pushNamed(AppRoutes.vehicleRegister),
-                        secondaryActionLabel:
-                            hasActiveFilters ? 'New Vehicle' : null,
+                            : () =>
+                                  Navigator.of(context)
+                                      .pushNamed(AppRoutes.vehicleRegister),
+                        secondaryActionLabel: hasActiveFilters
+                            ? 'New Vehicle'
+                            : null,
                         onSecondaryAction: hasActiveFilters
-                            ? () => Navigator.of(context)
-                                .pushNamed(AppRoutes.vehicleRegister)
+                            ? () =>
+                                  Navigator.of(context)
+                                      .pushNamed(AppRoutes.vehicleRegister)
                             : null,
                       )
                     else
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 760),
-                          child: DataTable(
-                            headingRowHeight: 44,
-                            dataRowMinHeight: 60,
-                            dataRowMaxHeight: 64,
-                            columns: const [
-                              DataColumn(label: Text('VEHICLE NUMBER')),
-                              DataColumn(label: Text('BRAND')),
-                              DataColumn(label: Text('MODEL')),
-                              DataColumn(label: Text('STATUS')),
-                              DataColumn(label: Text('ACTION')),
-                            ],
-                            rows: pageItems.map((vehicle) {
-                              return DataRow(
-                                cells: [
-                                  DataCell(
-                                    InkWell(
-                                      onTap: () => VehicleDetailDialog.show(
-                                        context,
-                                        vehicle,
-                                      ),
-                                      borderRadius: BorderRadius.circular(6),
-                                      child: _buildPlateTag(vehicle.plateNumber),
-                                    ),
-                                  ),
-                                  DataCell(
-                                    Text(
-                                      vehicle.make,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                  DataCell(
-                                    Text(
-                                      vehicle.model,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                  DataCell(StatusBadge(status: vehicle.status)),
-                                  DataCell(
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.visibility_outlined,
-                                            size: 18,
-                                          ),
-                                          tooltip: 'View Details',
-                                          color: AppColors.textSecondary,
-                                          onPressed: () =>
-                                              VehicleDetailDialog.show(
-                                            context,
-                                            vehicle,
-                                          ),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.folder_outlined,
-                                            size: 18,
-                                          ),
-                                          tooltip: 'Documents',
-                                          color: AppColors.textSecondary,
-                                          onPressed: () =>
-                                              VehicleDetailDialog.show(
-                                            context,
-                                            vehicle,
-                                            initialTabIndex: 1,
-                                          ),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.build_outlined,
-                                            size: 18,
-                                          ),
-                                          tooltip: 'Maintenance',
-                                          color: AppColors.textSecondary,
-                                          onPressed: () =>
-                                              VehicleDetailDialog.show(
-                                            context,
-                                            vehicle,
-                                            initialTabIndex: 2,
-                                          ),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.edit_outlined,
-                                            size: 18,
-                                          ),
-                                          tooltip: 'Edit',
-                                          color: AppColors.primary,
-                                          onPressed: () => _handleEdit(vehicle),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                            size: 18,
-                                          ),
-                                          tooltip: 'Delete',
-                                          color: AppColors.statusOutOfService,
-                                          onPressed: () =>
-                                              _handleDelete(vehicle),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }).toList(),
+                      FullWidthTable(
+                        minWidth: 780,
+                        columns: const [
+                          FullWidthTableColumn(
+                            label: 'VEHICLE NUMBER',
+                            width: FlexColumnWidth(2.1),
                           ),
-                        ),
+                          FullWidthTableColumn(
+                            label: 'BRAND',
+                            width: FlexColumnWidth(1.8),
+                          ),
+                          FullWidthTableColumn(
+                            label: 'MODEL',
+                            width: FlexColumnWidth(2.5),
+                          ),
+                          FullWidthTableColumn(
+                            label: 'STATUS',
+                            width: FlexColumnWidth(1.7),
+                          ),
+                          FullWidthTableColumn(
+                            label: 'ACTION',
+                            width: FixedColumnWidth(224),
+                            alignment: Alignment.centerRight,
+                          ),
+                        ],
+                        rows: pageItems.map((vehicle) {
+                          return [
+                            InkWell(
+                              onTap: () =>
+                                  VehicleDetailDialog.show(context, vehicle),
+                              borderRadius: BorderRadius.circular(6),
+                              child: _buildPlateTag(vehicle.plateNumber),
+                            ),
+                            Text(
+                              vehicle.make,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              vehicle.model,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            StatusBadge(status: vehicle.status),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.visibility_outlined,
+                                    size: 18,
+                                  ),
+                                  tooltip: 'View Details',
+                                  color: AppColors.textSecondary,
+                                  onPressed: () => VehicleDetailDialog.show(
+                                    context,
+                                    vehicle,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.folder_outlined,
+                                    size: 18,
+                                  ),
+                                  tooltip: 'Documents',
+                                  color: AppColors.textSecondary,
+                                  onPressed: () => VehicleDetailDialog.show(
+                                    context,
+                                    vehicle,
+                                    initialTabIndex: 1,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.build_outlined,
+                                    size: 18,
+                                  ),
+                                  tooltip: 'Maintenance',
+                                  color: AppColors.textSecondary,
+                                  onPressed: () => VehicleDetailDialog.show(
+                                    context,
+                                    vehicle,
+                                    initialTabIndex: 2,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 18,
+                                  ),
+                                  tooltip: 'Edit',
+                                  color: AppColors.primary,
+                                  onPressed: () => _handleEdit(vehicle),
+                                ),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    size: 18,
+                                  ),
+                                  tooltip: 'Delete',
+                                  color: AppColors.statusOutOfService,
+                                  onPressed: () => _handleDelete(vehicle),
+                                ),
+                              ],
+                            ),
+                          ];
+                        }).toList(),
                       ),
 
                     if (!vehicleRepo.isLoading &&
                         vehicleRepo.error == null &&
-                        totalItems > 0)
+                        totalItems > 0) ...[
+                      const Divider(height: 1),
                       _buildPagination(totalItems, totalPages, safePage),
+                    ],
                   ],
                 ),
               ),
@@ -659,9 +663,7 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
     final effectiveColor = activeColor ?? AppColors.primary;
 
     return Material(
-      color: isSelected
-          ? effectiveColor.withValues(alpha: 0.12)
-          : Colors.white,
+      color: isSelected ? effectiveColor.withValues(alpha: 0.12) : Colors.white,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
@@ -771,91 +773,102 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            '$totalItems record${totalItems != 1 ? 's' : ''}  •  Page $currentPage of $totalPages',
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 10,
+          children: [
+            Text(
+              '$totalItems record${totalItems != 1 ? 's' : ''}  •  Page $currentPage of $totalPages',
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-          Row(
-            children: [
-              _pageButton(
-                icon: Icons.first_page,
-                tooltip: 'First page',
-                enabled: canPrev,
-                onTap: () => _loadPage(1),
-              ),
-              _pageButton(
-                icon: Icons.chevron_left,
-                tooltip: 'Previous page',
-                enabled: canPrev,
-                onTap: () => _loadPage(currentPage - 1),
-              ),
-              ...List.generate(totalPages.clamp(0, 5), (i) {
-                int page;
-                if (totalPages <= 5) {
-                  page = i + 1;
-                } else if (currentPage <= 3) {
-                  page = i + 1;
-                } else if (currentPage >= totalPages - 2) {
-                  page = totalPages - 4 + i;
-                } else {
-                  page = currentPage - 2 + i;
-                }
-
-                final isActive = page == currentPage;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: InkWell(
-                    onTap: () => _loadPage(page),
-                    borderRadius: BorderRadius.circular(6),
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color:
-                            isActive ? AppColors.primary : Colors.transparent,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: isActive
-                              ? AppColors.primary
-                              : AppColors.borderMedium,
-                        ),
-                      ),
-                      child: Text(
-                        '$page',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: isActive
-                              ? Colors.white
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _pageButton(
+                    icon: Icons.first_page,
+                    tooltip: 'First page',
+                    enabled: canPrev,
+                    onTap: () => _loadPage(1),
                   ),
-                );
-              }),
-              _pageButton(
-                icon: Icons.chevron_right,
-                tooltip: 'Next page',
-                enabled: canNext,
-                onTap: () => _loadPage(currentPage + 1),
+                  _pageButton(
+                    icon: Icons.chevron_left,
+                    tooltip: 'Previous page',
+                    enabled: canPrev,
+                    onTap: () => _loadPage(currentPage - 1),
+                  ),
+                  ...List.generate(totalPages.clamp(0, 5), (i) {
+                    int page;
+                    if (totalPages <= 5) {
+                      page = i + 1;
+                    } else if (currentPage <= 3) {
+                      page = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      page = totalPages - 4 + i;
+                    } else {
+                      page = currentPage - 2 + i;
+                    }
+
+                    final isActive = page == currentPage;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: InkWell(
+                        onTap: () => _loadPage(page),
+                        borderRadius: BorderRadius.circular(6),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: isActive
+                                ? AppColors.primary
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: isActive
+                                  ? AppColors.primary
+                                  : AppColors.borderMedium,
+                            ),
+                          ),
+                          child: Text(
+                            '$page',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: isActive
+                                  ? Colors.white
+                                  : AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                  _pageButton(
+                    icon: Icons.chevron_right,
+                    tooltip: 'Next page',
+                    enabled: canNext,
+                    onTap: () => _loadPage(currentPage + 1),
+                  ),
+                  _pageButton(
+                    icon: Icons.last_page,
+                    tooltip: 'Last page',
+                    enabled: canNext,
+                    onTap: () => _loadPage(totalPages),
+                  ),
+                ],
               ),
-              _pageButton(
-                icon: Icons.last_page,
-                tooltip: 'Last page',
-                enabled: canNext,
-                onTap: () => _loadPage(totalPages),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -36,7 +36,8 @@ class DashboardRepository extends ChangeNotifier {
         fallback: 'Failed to load dashboard summary.',
       );
     } catch (e) {
-      _error = 'Failed to parse dashboard summary: $e';
+      debugPrint('Dashboard summary parse error: $e');
+      _error = 'Unable to display dashboard summary. Please try again.';
     } finally {
       _isLoading = false;
       notifyListeners();

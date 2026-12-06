@@ -13,10 +13,7 @@ import '../../widgets/status_badge.dart';
 class DriverFormScreen extends StatefulWidget {
   final Driver? driverToEdit;
 
-  const DriverFormScreen({
-    super.key,
-    this.driverToEdit,
-  });
+  const DriverFormScreen({super.key, this.driverToEdit});
 
   @override
   State<DriverFormScreen> createState() => _DriverFormScreenState();
@@ -48,8 +45,9 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
     _nameController = TextEditingController(text: d?.name ?? '');
     _phoneController = TextEditingController(text: d?.phone ?? '');
     _emailController = TextEditingController(text: d?.email ?? '');
-    _licenseNumberController =
-        TextEditingController(text: d?.licenseNumber ?? '');
+    _licenseNumberController = TextEditingController(
+      text: d?.licenseNumber ?? '',
+    );
     _licenseExpiryDate = d?.licenseExpiryDate;
     _licenseExpiryController = TextEditingController(
       text: d != null ? d.formattedLicenseExpiry : '',
@@ -105,8 +103,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
       final discard = await ConfirmDialog.show(
         context,
         title: 'Discard Changes?',
-        message:
-            'You have unsaved changes in this form. Are you sure you want to discard them?',
+        message: 'You have unsaved changes in this form. Are you sure you want to discard them?',
         confirmLabel: 'Discard Changes',
         cancelLabel: 'Keep Editing',
         isDestructive: true,
@@ -202,11 +199,12 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
         ),
       );
     } catch (e) {
+      debugPrint('Save driver error: $e');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('An unexpected error occurred: $e'),
+        const SnackBar(
+          content: Text('An unexpected error occurred. Please try again.'),
           backgroundColor: AppColors.statusOutOfService,
           behavior: SnackBarBehavior.floating,
         ),
@@ -252,31 +250,33 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
             ),
           ],
         ),
-        actions: [
-          OutlinedButton(
-            onPressed: _handleCancel,
-            child: const Text('Cancel'),
-          ),
-          const SizedBox(width: 10),
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: ElevatedButton.icon(
-              onPressed: _isSaving ? null : _handleSave,
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.check, size: 18),
-              label: Text(
-                _isSaving
-                    ? 'Saving...'
-                    : (isEditMode ? 'Save Changes' : 'Register Driver'),
-              ),
-            ),
-          ),
-        ],
+        actions: isMobile
+            ? null
+            : [
+                OutlinedButton(
+                  onPressed: _handleCancel,
+                  child: const Text('Cancel'),
+                ),
+                const SizedBox(width: 10),
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: ElevatedButton.icon(
+                    onPressed: _isSaving ? null : _handleSave,
+                    icon: _isSaving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.check, size: 18),
+                    label: Text(
+                      _isSaving
+                          ? 'Saving...'
+                          : (isEditMode ? 'Save Changes' : 'Register Driver'),
+                    ),
+                  ),
+                ),
+              ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -302,8 +302,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                           _buildSectionHeader(
                             icon: Icons.person_outline,
                             title: 'Personal & Contact Details',
-                            subtitle:
-                                'Enter driver identification, phone, email, and operational status.',
+                            subtitle: 'Enter driver identification, phone, email, and operational status.',
                           ),
                           const SizedBox(height: 20),
                           _buildResponsiveRow(
@@ -376,8 +375,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                           _buildSectionHeader(
                             icon: Icons.credit_card_outlined,
                             title: 'License & Address',
-                            subtitle:
-                                'Provide driver license credentials, expiry date, and residential address.',
+                            subtitle: 'Provide driver license credentials, expiry date, and residential address.',
                           ),
                           const SizedBox(height: 20),
                           _buildResponsiveRow(
@@ -450,7 +448,8 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
                           _buildTextField(
                             controller: _addressController,
                             label: 'Address',
-                            hintText: 'Optional street address, city, postal code',
+                            hintText:
+                                'Optional street address, city, postal code',
                             prefixIcon: Icons.location_on_outlined,
                             maxLines: 3,
                             validator: (val) {
@@ -594,11 +593,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        child1,
-        const SizedBox(height: 20),
-        child2,
-      ],
+      children: [child1, const SizedBox(height: 20), child2],
     );
   }
 
@@ -750,10 +745,7 @@ class _DriverFormScreenState extends State<DriverFormScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        OutlinedButton(
-          onPressed: _handleCancel,
-          child: const Text('Cancel'),
-        ),
+        OutlinedButton(onPressed: _handleCancel, child: const Text('Cancel')),
         const SizedBox(width: 12),
         ElevatedButton.icon(
           onPressed: _isSaving ? null : _handleSave,

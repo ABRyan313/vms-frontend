@@ -28,10 +28,18 @@ class SearchBarWidget extends StatelessWidget {
         style: const TextStyle(fontSize: 14),
         decoration: InputDecoration(
           hintText: hintText,
-          prefixIcon: const Icon(Icons.search, size: 20, color: Color(0xFF64748B)),
+          prefixIcon: const Icon(
+            Icons.search,
+            size: 20,
+            color: Color(0xFF64748B),
+          ),
           suffixIcon: controller.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, size: 18, color: Color(0xFF94A3B8)),
+                  icon: const Icon(
+                    Icons.clear,
+                    size: 18,
+                    color: Color(0xFF94A3B8),
+                  ),
                   onPressed: () {
                     controller.clear();
                     onChanged('');
@@ -39,7 +47,10 @@ class SearchBarWidget extends StatelessWidget {
                   },
                 )
               : null,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 0,
+          ),
         ),
       ),
     );

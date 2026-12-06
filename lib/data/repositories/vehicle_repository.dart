@@ -107,7 +107,8 @@ class VehicleRepository extends ChangeNotifier {
         fallback: 'Failed to load vehicles.',
       );
     } catch (e) {
-      _error = e.toString();
+      debugPrint('Vehicle fetch error: $e');
+      _error = 'Unable to load vehicles right now. Please try again.';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -178,8 +179,9 @@ class VehicleRepository extends ChangeNotifier {
     await ApiClient.dio.delete('/vehicles/$id');
 
     final remainingOnPage = _vehicles.where((v) => v.id != id).length;
-    final nextPage =
-        remainingOnPage == 0 && _currentPage > 0 ? _currentPage - 1 : _currentPage;
+    final nextPage = remainingOnPage == 0 && _currentPage > 0
+        ? _currentPage - 1
+        : _currentPage;
 
     await refreshCurrentQuery(page: nextPage);
     _syncDashboardIfLoaded();

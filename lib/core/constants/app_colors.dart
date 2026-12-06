@@ -7,8 +7,12 @@ class AppColors {
   // Corporate Brand Colors (Corporate Blue & Deep Navy)
   static const Color primary = Color(0xFF1D4ED8); // Corporate Blue
   static const Color primaryHover = Color(0xFF1E40AF); // Darker corporate blue
-  static const Color primaryLight = Color(0xFFEFF6FF); // Soft blue background tint
-  static const Color primaryContainer = Color(0xFFDBEAFE); // Blue container highlight
+  static const Color primaryLight = Color(
+    0xFFEFF6FF,
+  ); // Soft blue background tint
+  static const Color primaryContainer = Color(
+    0xFFDBEAFE,
+  ); // Blue container highlight
   static const Color secondary = Color(0xFF334155); // Slate slate-grey
 
   // Deep Blue / Corporate Neutrals
@@ -18,12 +22,16 @@ class AppColors {
   static const Color starkSteel = Color(0xFF475569);
 
   // Surfaces & Backgrounds
-  static const Color backgroundLight = Color(0xFFF8FAFC); // Clean enterprise light canvas
+  static const Color backgroundLight = Color(
+    0xFFF8FAFC,
+  ); // Clean enterprise light canvas
   static const Color surfaceLight = Color(0xFFFFFFFF); // Card & panel surface
 
   // Sidebar Styling (Desktop left-navigation)
   static const Color sidebarLight = Color(0xFF0F172A); // Deep navy sidebar
-  static const Color sidebarSelected = Color(0xFF1E293B); // Active navigation selection
+  static const Color sidebarSelected = Color(
+    0xFF1E293B,
+  ); // Active navigation selection
   static const Color sidebarBg = Color(0xFF0F172A);
   static const Color sidebarActive = Color(0xFF1E293B);
   static const Color sidebarText = Color(0xFF94A3B8);
@@ -39,8 +47,12 @@ class AppColors {
   static const Color borderDark = Color(0xFF334155);
 
   // Typography Tones
-  static const Color textPrimary = Color(0xFF0F172A); // Primary high-contrast text
-  static const Color textSecondary = Color(0xFF475569); // Muted body & descriptions
+  static const Color textPrimary = Color(
+    0xFF0F172A,
+  ); // Primary high-contrast text
+  static const Color textSecondary = Color(
+    0xFF475569,
+  ); // Muted body & descriptions
   static const Color textMuted = Color(0xFF94A3B8); // Placeholders & metadata
 
   // Semantic Status Colors

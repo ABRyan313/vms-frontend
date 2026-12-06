@@ -100,16 +100,18 @@ class Driver {
       'email': (cleanEmail == null || cleanEmail.isEmpty) ? null : cleanEmail,
       'licenseNumber': licenseNumber.trim(),
       'licenseExpiryDate': formattedLicenseExpiry,
-      'address':
-          (cleanAddress == null || cleanAddress.isEmpty) ? null : cleanAddress,
+      'address': (cleanAddress == null || cleanAddress.isEmpty)
+          ? null
+          : cleanAddress,
       'status': status.apiValue,
     };
   }
 
   factory Driver.fromApiJson(Map<String, dynamic> json) {
     final expiryRaw = json['licenseExpiryDate'] as String?;
-    final parsedExpiry =
-        expiryRaw != null ? DateTime.tryParse(expiryRaw) : null;
+    final parsedExpiry = expiryRaw != null
+        ? DateTime.tryParse(expiryRaw)
+        : null;
 
     return Driver(
       id: (json['id'] ?? '').toString(),

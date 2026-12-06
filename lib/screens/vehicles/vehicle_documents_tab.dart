@@ -16,10 +16,7 @@ import 'upload_document_dialog.dart';
 class VehicleDocumentsTab extends StatefulWidget {
   final Vehicle vehicle;
 
-  const VehicleDocumentsTab({
-    super.key,
-    required this.vehicle,
-  });
+  const VehicleDocumentsTab({super.key, required this.vehicle});
 
   @override
   State<VehicleDocumentsTab> createState() => _VehicleDocumentsTabState();
@@ -49,8 +46,9 @@ class _VehicleDocumentsTabState extends State<VehicleDocumentsTab> {
     });
 
     try {
-      final docs =
-          await VehicleDocumentRepository().getDocuments(widget.vehicle.id);
+      final docs = await VehicleDocumentRepository().getDocuments(
+        widget.vehicle.id,
+      );
       if (mounted) {
         setState(() => _documents = docs);
       }
@@ -64,8 +62,11 @@ class _VehicleDocumentsTabState extends State<VehicleDocumentsTab> {
         });
       }
     } catch (e) {
+      debugPrint('Load documents error: $e');
       if (mounted) {
-        setState(() => _error = e.toString());
+        setState(() {
+          _error = 'Unable to load vehicle documents. Please try again.';
+        });
       }
     } finally {
       if (mounted) {
@@ -113,8 +114,12 @@ class _VehicleDocumentsTabState extends State<VehicleDocumentsTab> {
         isError: true,
       );
     } catch (e) {
+      debugPrint('Download document error: $e');
       if (!mounted) return;
-      _showSnackBar(e.toString(), isError: true);
+      _showSnackBar(
+        'Unable to download document. Please try again.',
+        isError: true,
+      );
     } finally {
       if (mounted) {
         setState(() => _busyDocumentIds.remove(doc.id));
@@ -168,8 +173,9 @@ class _VehicleDocumentsTabState extends State<VehicleDocumentsTab> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor:
-            isError ? AppColors.statusOutOfService : AppColors.statusActive,
+        backgroundColor: isError
+            ? AppColors.statusOutOfService
+            : AppColors.statusActive,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -226,50 +232,48 @@ class _VehicleDocumentsTabState extends State<VehicleDocumentsTab> {
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
               : _error != null
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 36,
-                            color: AppColors.statusOutOfService,
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            _error!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          ElevatedButton(
-                            onPressed: _loadDocuments,
-                            child: const Text('Retry'),
-                          ),
-                        ],
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 36,
+                        color: AppColors.statusOutOfService,
                       ),
-                    )
-                  : _documents.isEmpty
-                      ? SingleChildScrollView(
-                          child: EmptyStateWidget(
-                            icon: Icons.folder_open_outlined,
-                            title: 'No Documents Uploaded',
-                            description:
-                                'Upload registration, tax token, insurance, or fitness certificates to track expiry dates.',
-                            actionLabel: 'Upload First Document',
-                            onAction: () => _openUploadDialog(),
-                          ),
-                        )
-                      : ListView.separated(
-                          itemCount: _documents.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, index) =>
-                              _buildDocumentCard(_documents[index]),
+                      const SizedBox(height: 10),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
                         ),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: _loadDocuments,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                )
+              : _documents.isEmpty
+              ? SingleChildScrollView(
+                  child: EmptyStateWidget(
+                    icon: Icons.folder_open_outlined,
+                    title: 'No Documents Uploaded',
+                    description: 'Upload registration, tax token, insurance, or fitness certificates to track expiry dates.',
+                    actionLabel: 'Upload First Document',
+                    onAction: () => _openUploadDialog(),
+                  ),
+                )
+              : ListView.separated(
+                  itemCount: _documents.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) =>
+                      _buildDocumentCard(_documents[index]),
+                ),
         ),
       ],
     );

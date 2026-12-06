@@ -102,8 +102,9 @@ class _AssignmentPickerDialogState<T> extends State<AssignmentPickerDialog<T>> {
         });
       }
     } catch (e) {
+      debugPrint('Load assignment options error: $e');
       if (mounted) {
-        setState(() => _error = e.toString());
+        setState(() => _error = 'Unable to load options. Please try again.');
       }
     } finally {
       if (mounted) {
@@ -207,86 +208,85 @@ class _AssignmentPickerDialogState<T> extends State<AssignmentPickerDialog<T>> {
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _error != null
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _error!,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.statusOutOfService,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              TextButton(
-                                onPressed: _load,
-                                child: const Text('Retry'),
-                              ),
-                            ],
-                          ),
-                        )
-                      : _items.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'No matching records found.',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            )
-                          : ListView.separated(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              itemCount: _items.length,
-                              separatorBuilder: (_, _) =>
-                                  const Divider(height: 1),
-                              itemBuilder: (context, index) {
-                                final item = _items[index];
-                                return ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  leading: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryLight,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Icon(
-                                      widget.itemIcon,
-                                      size: 18,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                  title: Text(
-                                    widget.titleBuilder(item),
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                  subtitle: Text(
-                                    widget.subtitleBuilder(item),
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                  trailing: widget.trailingBuilder != null
-                                      ? widget.trailingBuilder!(item)
-                                      : const Icon(
-                                          Icons.chevron_right,
-                                          size: 18,
-                                          color: AppColors.textMuted,
-                                        ),
-                                  onTap: () => Navigator.of(context).pop(item),
-                                );
-                              },
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _error!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.statusOutOfService,
                             ),
+                          ),
+                          const SizedBox(height: 10),
+                          TextButton(
+                            onPressed: _load,
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : _items.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'No matching records found.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemCount: _items.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final item = _items[index];
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryLight,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              widget.itemIcon,
+                              size: 18,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          title: Text(
+                            widget.titleBuilder(item),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          subtitle: Text(
+                            widget.subtitleBuilder(item),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          trailing: widget.trailingBuilder != null
+                              ? widget.trailingBuilder!(item)
+                              : const Icon(
+                                  Icons.chevron_right,
+                                  size: 18,
+                                  color: AppColors.textMuted,
+                                ),
+                          onTap: () => Navigator.of(context).pop(item),
+                        );
+                      },
+                    ),
             ),
           ],
         ),

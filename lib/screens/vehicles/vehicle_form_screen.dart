@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/repositories/vehicle_repository.dart';
@@ -14,10 +15,7 @@ import '../../widgets/status_badge.dart';
 class VehicleFormScreen extends StatefulWidget {
   final Vehicle? vehicleToEdit;
 
-  const VehicleFormScreen({
-    super.key,
-    this.vehicleToEdit,
-  });
+  const VehicleFormScreen({super.key, this.vehicleToEdit});
 
   @override
   State<VehicleFormScreen> createState() => _VehicleFormScreenState();
@@ -51,7 +49,9 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     super.initState();
     final v = widget.vehicleToEdit;
 
-    _vehicleNumberController = TextEditingController(text: v?.plateNumber ?? '');
+    _vehicleNumberController = TextEditingController(
+      text: v?.plateNumber ?? '',
+    );
     _brandController = TextEditingController(text: v?.make ?? '');
     _modelController = TextEditingController(text: v?.model ?? '');
     _selectedStatus = v?.status ?? VehicleStatus.active;
@@ -157,7 +157,8 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
 
       final message = ApiClient.extractErrorMessage(
         e,
-        fallback: 'Failed to ${isEditMode ? 'update' : 'register'} vehicle. Please try again.',
+        fallback:
+            'Failed to ${isEditMode ? 'update' : 'register'} vehicle. Please try again.',
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -168,11 +169,12 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         ),
       );
     } catch (e) {
+      debugPrint('Save vehicle error: $e');
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('An unexpected error occurred: $e'),
+        const SnackBar(
+          content: Text('An unexpected error occurred. Please try again.'),
           backgroundColor: AppColors.statusOutOfService,
           behavior: SnackBarBehavior.floating,
         ),
@@ -202,7 +204,11 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, size: 18, color: AppColors.textMuted),
+            const Icon(
+              Icons.chevron_right,
+              size: 18,
+              color: AppColors.textMuted,
+            ),
             const SizedBox(width: 8),
             Text(
               isEditMode ? 'Edit Vehicle' : 'Register Vehicle',
@@ -214,29 +220,33 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
             ),
           ],
         ),
-        actions: [
-          OutlinedButton(
-            onPressed: _handleCancel,
-            child: const Text('Cancel'),
-          ),
-          const SizedBox(width: 10),
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: ElevatedButton.icon(
-              onPressed: _isSaving ? null : _handleSave,
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.check, size: 18),
-              label: Text(_isSaving
-                  ? 'Saving...'
-                  : (isEditMode ? 'Save Changes' : 'Register Vehicle')),
-            ),
-          ),
-        ],
+        actions: isMobile
+            ? null
+            : [
+                OutlinedButton(
+                  onPressed: _handleCancel,
+                  child: const Text('Cancel'),
+                ),
+                const SizedBox(width: 10),
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: ElevatedButton.icon(
+                    onPressed: _isSaving ? null : _handleSave,
+                    icon: _isSaving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.check, size: 18),
+                    label: Text(
+                      _isSaving
+                          ? 'Saving...'
+                          : (isEditMode ? 'Save Changes' : 'Register Vehicle'),
+                    ),
+                  ),
+                ),
+              ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -265,8 +275,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                           _buildSectionHeader(
                             icon: Icons.badge_outlined,
                             title: 'Vehicle Registration & Status',
-                            subtitle:
-                                'Set the unique fleet vehicle registration tag and current operational status.',
+                            subtitle: 'Set the unique fleet vehicle registration tag and current operational status.',
                           ),
                           const SizedBox(height: 20),
 
@@ -301,8 +310,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                           _buildSectionHeader(
                             icon: Icons.directions_car_outlined,
                             title: 'Vehicle Specification',
-                            subtitle:
-                                'Specify the vehicle manufacturer brand and specific model designation.',
+                            subtitle: 'Specify the vehicle manufacturer brand and specific model designation.',
                           ),
                           const SizedBox(height: 20),
 
@@ -336,7 +344,8 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                               controller: _modelController,
                               label: 'Model *',
                               hintText: 'e.g. FH16 750 Globetrotter',
-                              helperText: 'Specific model series or variant name',
+                              helperText:
+                                  'Specific model series or variant name',
                               prefixIcon: Icons.commute_outlined,
                               validator: (val) {
                                 final trimmed = val?.trim() ?? '';
@@ -391,7 +400,11 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.edit_note, color: AppColors.primary, size: 22),
+                child: const Icon(
+                  Icons.edit_note,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 14),
               Column(
@@ -485,11 +498,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     } else {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          child1,
-          const SizedBox(height: 20),
-          child2,
-        ],
+        children: [child1, const SizedBox(height: 20), child2],
       );
     }
   }
@@ -546,7 +555,8 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
           style: TextStyle(fontSize: 11, color: AppColors.textMuted),
         ),
         ..._quickBrands.map((brand) {
-          final isSelected = _brandController.text.trim().toLowerCase() == brand.toLowerCase();
+          final isSelected =
+              _brandController.text.trim().toLowerCase() == brand.toLowerCase();
           return InkWell(
             onTap: () {
               setState(() {
@@ -558,7 +568,9 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: isSelected ? AppColors.primaryContainer : const Color(0xFFF1F5F9),
+                color: isSelected
+                    ? AppColors.primaryContainer
+                    : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isSelected ? AppColors.primary : AppColors.borderLight,
@@ -569,7 +581,9 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -607,7 +621,11 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         DropdownButtonFormField<VehicleStatus>(
           initialValue: _selectedStatus,
           decoration: const InputDecoration(
-            prefixIcon: Icon(Icons.tune_outlined, size: 20, color: AppColors.textSecondary),
+            prefixIcon: Icon(
+              Icons.tune_outlined,
+              size: 20,
+              color: AppColors.textSecondary,
+            ),
             helperText: 'Current operational deployment status',
           ),
           items: VehicleStatus.values.map((status) {
@@ -665,9 +683,11 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.check, size: 18),
-            label: Text(_isSaving
-                ? 'Saving...'
-                : (isEditMode ? 'Save Changes' : 'Register Vehicle')),
+            label: Text(
+              _isSaving
+                  ? 'Saving...'
+                  : (isEditMode ? 'Save Changes' : 'Register Vehicle'),
+            ),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
             ),
@@ -687,10 +707,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        OutlinedButton(
-          onPressed: _handleCancel,
-          child: const Text('Cancel'),
-        ),
+        OutlinedButton(onPressed: _handleCancel, child: const Text('Cancel')),
         const SizedBox(width: 12),
         ElevatedButton.icon(
           onPressed: _isSaving ? null : _handleSave,
@@ -701,9 +718,11 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.check, size: 18),
-          label: Text(_isSaving
-              ? 'Saving...'
-              : (isEditMode ? 'Save Changes' : 'Register Vehicle')),
+          label: Text(
+            _isSaving
+                ? 'Saving...'
+                : (isEditMode ? 'Save Changes' : 'Register Vehicle'),
+          ),
         ),
       ],
     );

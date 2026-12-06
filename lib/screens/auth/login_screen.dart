@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../routes/app_routes.dart';
@@ -14,30 +15,33 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorMessage;
 
+  static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   Future<void> _handleLogin() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isLoading || !_formKey.currentState!.validate()) return;
 
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
-    final success = await AuthRepository().login(
-      _usernameController.text.trim(),
-      _passwordController.text.trim(),
+    final authRepo = AuthRepository();
+    final success = await authRepo.login(
+      _emailController.text.trim(),
+      _passwordController.text,
     );
 
     if (!mounted) return;
@@ -50,7 +54,9 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.of(context).pushReplacementNamed(AppRoutes.dashboard);
     } else {
       setState(() {
-        _errorMessage = 'Invalid username or password. Please try again.';
+        _errorMessage =
+            authRepo.errorMessage ??
+            'Invalid email or password. Please try again.';
       });
     }
   }
@@ -123,7 +129,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           decoration: BoxDecoration(
                             color: AppColors.statusOutOfServiceBg,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.statusOutOfServiceBorder),
+                            border: Border.all(
+                              color: AppColors.statusOutOfServiceBorder,
+                            ),
                           ),
                           child: Row(
                             children: [
@@ -149,9 +157,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 18),
                       ],
 
-                      // Username Field
+                      // Email Field
                       const Text(
-                        'Username',
+                        'Email',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -160,8 +168,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
-                        controller: _usernameController,
+                        controller: _emailController,
+                        enabled: !_isLoading,
                         keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
                         style: const TextStyle(fontSize: 14),
                         decoration: const InputDecoration(
                           prefixIcon: Icon(
@@ -169,11 +179,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             size: 20,
                             color: AppColors.textSecondary,
                           ),
-                          hintText: 'Enter your username',
+                          hintText: 'Enter your email',
                         ),
                         validator: (val) {
-                          if (val == null || val.trim().isEmpty) {
-                            return 'Please enter your username';
+                          final trimmed = val?.trim() ?? '';
+                          if (trimmed.isEmpty) {
+                            return 'Please enter your email';
+                          }
+                          if (!_emailRegex.hasMatch(trimmed)) {
+                            return 'Please enter a valid email address';
                           }
                           return null;
                         },
@@ -192,7 +206,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _passwordController,
+                        enabled: !_isLoading,
                         obscureText: _obscurePassword,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _handleLogin(),
                         style: const TextStyle(fontSize: 14),
                         decoration: InputDecoration(
                           prefixIcon: const Icon(
@@ -238,6 +255,45 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               )
                             : const Text('Login'),
+                      ),
+                      const SizedBox(height: 18),
+
+                      // Navigate to Registration
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text(
+                            "Don't have an account? ",
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          InkWell(
+                            onTap: _isLoading
+                                ? null
+                                : () {
+                                    Navigator.of(context)
+                                        .pushNamed(AppRoutes.register);
+                                  },
+                            borderRadius: BorderRadius.circular(4),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 2,
+                              ),
+                              child: Text(
+                                'Register here',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

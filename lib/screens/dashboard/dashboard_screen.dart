@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/repositories/dashboard_repository.dart';
 import '../../data/repositories/vehicle_repository.dart';
 import '../../models/dashboard_summary_model.dart';
 import '../../routes/app_routes.dart';
+import '../../widgets/full_width_table.dart';
 import '../../widgets/metric_card.dart';
 import '../../widgets/status_badge.dart';
 import '../vehicles/vehicle_detail_dialog.dart';
@@ -14,10 +16,7 @@ import '../vehicles/vehicle_detail_dialog.dart';
 class DashboardScreen extends StatefulWidget {
   final VoidCallback onNavigateToVehicles;
 
-  const DashboardScreen({
-    super.key,
-    required this.onNavigateToVehicles,
-  });
+  const DashboardScreen({super.key, required this.onNavigateToVehicles});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -147,11 +146,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (isMobile) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          titleColumn,
-          const SizedBox(height: 14),
-          actions,
-        ],
+        children: [titleColumn, const SizedBox(height: 14), actions],
       );
     }
 
@@ -236,10 +231,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ),
-          TextButton(
-            onPressed: _loadDashboard,
-            child: const Text('Retry'),
-          ),
+          TextButton(onPressed: _loadDashboard, child: const Text('Retry')),
         ],
       ),
     );
@@ -325,10 +317,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return Column(
         children: cards
             .map(
-              (c) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: c,
-              ),
+              (c) =>
+                  Padding(padding: const EdgeInsets.only(bottom: 12), child: c),
             )
             .toList(),
       );
@@ -350,13 +340,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       );
     }
 
-    return Column(
-      children: [
-        docCard,
-        const SizedBox(height: 16),
-        maintCard,
-      ],
-    );
+    return Column(children: [docCard, const SizedBox(height: 16), maintCard]);
   }
 
   Widget _buildDocumentComplianceCard(DocumentStatistics docs) {
@@ -369,27 +353,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Document Compliance',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Document Compliance',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Expiry status across all uploaded vehicle documents',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
+                      SizedBox(height: 4),
+                      Text(
+                        'Expiry status across all uploaded vehicle documents',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -685,64 +672,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               )
             else
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 700),
-                  child: DataTable(
-                    headingRowHeight: 46,
-                    dataRowMinHeight: 56,
-                    dataRowMaxHeight: 60,
-                    columns: const [
-                      DataColumn(label: Text('VEHICLE NUMBER')),
-                      DataColumn(label: Text('BRAND')),
-                      DataColumn(label: Text('MODEL')),
-                      DataColumn(label: Text('STATUS')),
-                      DataColumn(label: Text('ACTION')),
-                    ],
-                    rows: vehicles.map((v) {
-                      return DataRow(
-                        cells: [
-                          DataCell(
-                            Text(
-                              v.plateNumber,
-                              style: const TextStyle(
-                                fontFamily: 'monospace',
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              v.make,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          DataCell(Text(v.model)),
-                          DataCell(StatusBadge(status: v.status, compact: true)),
-                          DataCell(
-                            IconButton(
-                              icon: const Icon(
-                                Icons.visibility_outlined,
-                                size: 18,
-                              ),
-                              tooltip: 'View Details',
-                              color: AppColors.textSecondary,
-                              onPressed: () {
-                                VehicleDetailDialog.show(context, v);
-                              },
-                            ),
-                          ),
-                        ],
-                      );
-                    }).toList(),
+              FullWidthTable(
+                minWidth: 680,
+                headingRowHeight: 46,
+                dataRowHeight: 58,
+                columns: const [
+                  FullWidthTableColumn(
+                    label: 'VEHICLE NUMBER',
+                    width: FlexColumnWidth(2.2),
                   ),
-                ),
+                  FullWidthTableColumn(
+                    label: 'BRAND',
+                    width: FlexColumnWidth(2.0),
+                  ),
+                  FullWidthTableColumn(
+                    label: 'MODEL',
+                    width: FlexColumnWidth(2.6),
+                  ),
+                  FullWidthTableColumn(
+                    label: 'STATUS',
+                    width: FlexColumnWidth(1.8),
+                  ),
+                  FullWidthTableColumn(
+                    label: 'ACTION',
+                    width: FixedColumnWidth(96),
+                    alignment: Alignment.centerRight,
+                  ),
+                ],
+                rows: vehicles.map((v) {
+                  return [
+                    Text(
+                      v.plateNumber,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        color: AppColors.textPrimary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      v.make,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(v.model, overflow: TextOverflow.ellipsis),
+                    StatusBadge(status: v.status, compact: true),
+                    IconButton(
+                      icon: const Icon(Icons.visibility_outlined, size: 18),
+                      tooltip: 'View Details',
+                      color: AppColors.textSecondary,
+                      onPressed: () {
+                        VehicleDetailDialog.show(context, v);
+                      },
+                    ),
+                  ];
+                }).toList(),
               ),
           ],
         ),
