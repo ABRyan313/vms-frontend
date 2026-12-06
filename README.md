@@ -1,9 +1,13 @@
 # Vehicle Management System (VMS) — Frontend
 
-<img width="470" height="495" alt="login" src="https://github.com/user-attachments/assets/8377b3f0-253c-438b-9360-12deb37edee6" /><img width="1346" height="640" alt="vehicles" src="https://github.com/user-attachments/assets/e235d37c-fdf1-4a5a-aa21-e1ae98ef61ab" />
+<img width="429" height="512" alt="login" src="https://github.com/user-attachments/assets/54896f22-d420-4d94-8c9a-be67046aeb18" />
+<img width="1358" height="642" alt="dashboard" src="https://github.com/user-attachments/assets/2a441742-4ada-44e9-a852-d18303c95855" />
+<img width="1365" height="643" alt="vehicles" src="https://github.com/user-attachments/assets/918cd804-8a69-44c6-b6a4-42fd84df2ac8" />
 
-<img width="1358" height="724" alt="dashboard" src="https://github.com/user-attachments/assets/5f7d33a1-bc48-4850-aedc-a477105e717d" />
-<img width="1358" height="643" alt="driver" src="https://github.com/user-attachments/assets/b5eaa7b7-5319-42aa-977a-49cbe06c1c9d" />
+<img width="812" height="576" alt="upload" src="https://github.com/user-attachments/assets/b2cd9ee4-8cdd-447e-b33b-2154d27481ef" />
+<img width="824" height="583" alt="driverAssign" src="https://github.com/user-attachments/assets/9cdacce2-b3bb-4488-9d85-39d662ac7d59" />
+<img width="1365" height="641" alt="driver" src="https://github.com/user-attachments/assets/4ed6fc64-b3a8-45ad-ac31-8d7662316473" />
+<img width="595" height="564" alt="driver assign" src="https://github.com/user-attachments/assets/2cc251d3-2e4e-428b-b972-6adc1a3b916d" />
 
 
 
