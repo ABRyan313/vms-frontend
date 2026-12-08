@@ -293,8 +293,8 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                                 if (trimmed.isEmpty) {
                                   return 'Please enter the vehicle number';
                                 }
-                                if (trimmed.length > 20) {
-                                  return 'Vehicle number cannot exceed 20 characters';
+                                if (trimmed.length > 30) {
+                                  return 'Vehicle number cannot exceed 30 characters';
                                 }
                                 return null;
                               },
